@@ -20,6 +20,8 @@ class Frames(
     val h: Int,
     /** Tek resimden yapılmış karakter: hareket kodla canlandırılır. */
     val image: Boolean = false,
+    /** Yürüyüş yalnızca 2. ve 3. karelerden oluşur (1. kare duruş pozudur). */
+    val twoStep: Boolean = false,
 ) {
     fun has(vararg n: Int) = n.all { bitmaps.containsKey(it) }
     fun get(n: Int): Bitmap = bitmaps[n] ?: bitmaps.getValue(1)
@@ -96,7 +98,8 @@ object Characters {
             boxes[n] = visibleBox(bmp)
         }
         if (1 !in bitmaps) return null
-        return Frames(bitmaps, boxes, w, h, image = id.startsWith("c:r"))
+        val twoStep = id.startsWith("c:") && File(customDir(ctx), id.substringAfter(':') + "/adim.txt").exists()
+        return Frames(bitmaps, boxes, w, h, image = id.startsWith("c:r"), twoStep = twoStep)
     }
 
     private fun visibleBox(b: Bitmap): Rect {
@@ -131,6 +134,7 @@ object Characters {
     fun import(ctx: Context, uris: List<Uri>): Int {
         val groups = LinkedHashMap<String, HashMap<Int, ByteArray>>()
         val groupNames = HashMap<String, String>()
+        val twoStepPacks = HashSet<String>()
         val singleImage = HashSet<String>()   // tek resimden üretilmiş paketler (tek.txt): hareket kodla canlandırılır
         val loose = HashMap<Int, ByteArray>()
         for (uri in uris) {
@@ -149,6 +153,10 @@ object Characters {
                         val e = zip.nextEntry ?: break
                         if (e.isDirectory) continue
                         val path = e.name.replace('\\', '/')
+                        if (path.substringAfterLast('/').equals("adim.txt", true)) {
+                            twoStepPacks += "$uri|" + path.substringBeforeLast('/', "")
+                            continue
+                        }
                         if (path.substringAfterLast('/').equals("tek.txt", true)) {
                             singleImage += "$uri|" + path.substringBeforeLast('/', "")
                             continue
@@ -179,6 +187,7 @@ object Characters {
             dir.mkdirs()
             for ((n, bytes) in frames) if (isPng(bytes)) File(dir, "shime$n.png").writeBytes(bytes)
             File(dir, "name.txt").writeText(groupNames[key] ?: "Karakter")
+            if (key in twoStepPacks) File(dir, "adim.txt").writeText("2,3")
             added++
         }
         return added
