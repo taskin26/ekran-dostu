@@ -20,8 +20,8 @@ class Frames(
     val h: Int,
     /** Tek resimden yapılmış karakter: hareket kodla canlandırılır. */
     val image: Boolean = false,
-    /** Yürüyüş yalnızca 2. ve 3. karelerden oluşur (1. kare duruş pozudur). */
-    val twoStep: Boolean = false,
+    /** Pakete özel yürüyüş kareleri (adim.txt, ör. "2,3,15,16"); yoksa standart 1,2,1,3. */
+    val walk: IntArray? = null,
     /** Karelerin üstüne hafif kod hareketi (sallanma, nefes, tırmanırken kıpırdanma). */
     val lively: Boolean = false,
 ) {
@@ -100,9 +100,13 @@ object Characters {
             boxes[n] = visibleBox(bmp)
         }
         if (1 !in bitmaps) return null
-        val twoStep = id.startsWith("c:") && File(customDir(ctx), id.substringAfter(':') + "/adim.txt").exists()
+        val adim = File(customDir(ctx), id.substringAfter(':') + "/adim.txt")
+        val walk = if (id.startsWith("c:") && adim.exists()) {
+            adim.readText().split(',', ' ', '\n').mapNotNull { it.trim().toIntOrNull() }.filter { it in bitmaps }
+                .takeIf { it.size >= 2 }?.toIntArray()
+        } else null
         val lively = id.startsWith("c:") && File(customDir(ctx), id.substringAfter(':') + "/canli.txt").exists()
-        return Frames(bitmaps, boxes, w, h, image = id.startsWith("c:r"), twoStep = twoStep, lively = lively)
+        return Frames(bitmaps, boxes, w, h, image = id.startsWith("c:r"), walk = walk, lively = lively)
     }
 
     private fun visibleBox(b: Bitmap): Rect {
@@ -137,7 +141,7 @@ object Characters {
     fun import(ctx: Context, uris: List<Uri>): Int {
         val groups = LinkedHashMap<String, HashMap<Int, ByteArray>>()
         val groupNames = HashMap<String, String>()
-        val twoStepPacks = HashSet<String>()
+        val walkSpec = HashMap<String, String>()
         val livelyPacks = HashSet<String>()
         val singleImage = HashSet<String>()   // tek resimden üretilmiş paketler (tek.txt): hareket kodla canlandırılır
         val loose = HashMap<Int, ByteArray>()
@@ -162,7 +166,8 @@ object Characters {
                             continue
                         }
                         if (path.substringAfterLast('/').equals("adim.txt", true)) {
-                            twoStepPacks += "$uri|" + path.substringBeforeLast('/', "")
+                            val txt = readLimited(zip)?.toString(Charsets.UTF_8)?.take(200) ?: "2,3"
+                            walkSpec["$uri|" + path.substringBeforeLast('/', "")] = txt
                             continue
                         }
                         if (path.substringAfterLast('/').equals("tek.txt", true)) {
@@ -195,7 +200,7 @@ object Characters {
             dir.mkdirs()
             for ((n, bytes) in frames) if (isPng(bytes)) File(dir, "shime$n.png").writeBytes(bytes)
             File(dir, "name.txt").writeText(groupNames[key] ?: "Karakter")
-            if (key in twoStepPacks) File(dir, "adim.txt").writeText("2,3")
+            walkSpec[key]?.let { File(dir, "adim.txt").writeText(it) }
             if (key in livelyPacks) File(dir, "canli.txt").writeText("1")
             added++
         }

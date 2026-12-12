@@ -269,7 +269,7 @@ class Pet(ctx: Context, private val wm: WindowManager, val charId: String, priva
     private fun draw() {
         val n = when (s) {
             S.STAND -> 1
-            S.WALK -> if (f.twoStep) intArrayOf(2, 3)[(t / 7) % 2] else intArrayOf(1, 2, 1, 3)[(t / 6) % 4]
+            S.WALK -> f.walk?.let { it[(t / 6) % it.size] } ?: intArrayOf(1, 2, 1, 3)[(t / 6) % 4]
             S.SIT -> 11
             S.SPRAWL -> 21
             S.CREEP -> if ((t / 14) % 2 == 0) 20 else 21
