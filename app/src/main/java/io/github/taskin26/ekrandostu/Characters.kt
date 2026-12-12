@@ -18,6 +18,8 @@ class Frames(
     val boxes: Map<Int, Rect>,
     val w: Int,
     val h: Int,
+    /** Tek resimden yapılmış karakter: hareket kodla canlandırılır. */
+    val image: Boolean = false,
 ) {
     fun has(vararg n: Int) = n.all { bitmaps.containsKey(it) }
     fun get(n: Int): Bitmap = bitmaps[n] ?: bitmaps.getValue(1)
@@ -94,7 +96,7 @@ object Characters {
             boxes[n] = visibleBox(bmp)
         }
         if (1 !in bitmaps) return null
-        return Frames(bitmaps, boxes, w, h)
+        return Frames(bitmaps, boxes, w, h, image = id.startsWith("c:r"))
     }
 
     private fun visibleBox(b: Bitmap): Rect {

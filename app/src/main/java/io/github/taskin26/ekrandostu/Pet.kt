@@ -11,6 +11,7 @@ import android.view.WindowManager
 import android.widget.ImageView
 import kotlin.math.abs
 import kotlin.math.hypot
+import kotlin.math.sin
 import kotlin.random.Random
 
 /** Ekranın kullanılabilir alanı (piksel). */
@@ -61,6 +62,8 @@ class Pet(ctx: Context, private val wm: WindowManager, val charId: String, priva
     private var shownFrame = -1
     private var shownFlip = false
     private var onRightWall = false
+    private var swing = 0f       // tutulunca sarkaç açısı
+    private var swingV = 0f
 
     // sürükleme
     private var downX = 0f; private var downY = 0f
@@ -290,7 +293,70 @@ class Pet(ctx: Context, private val wm: WindowManager, val charId: String, priva
             S.DRAG -> false
             else -> dir > 0
         }
-        show(n, flip)
+        if (f.image) {
+            show(imageFrame(), flip)
+            imageMotion(flip)
+        } else {
+            show(n, flip)
+        }
+    }
+
+    // ---------- tek resimli karakterlerin canlandırılması ----------
+
+    private fun imageFrame() = when (s) {
+        S.SIT -> 11
+        S.SPRAWL, S.CREEP -> 21
+        S.DRAG -> 5
+        S.WALL_HOLD, S.WALL_CLIMB -> 13
+        S.CEIL_HOLD, S.CEIL_WALK -> 23
+        S.BOUNCE -> if (t < 4) 18 else 19
+        else -> 1
+    }
+
+    private fun imageMotion(flip: Boolean) {
+        val ph = t.toFloat()
+        var rot = 0f
+        var sx = 1f
+        var sy = 1f
+        var ty = 0f
+        var top = false
+        when (s) {
+            S.WALK -> {
+                val w = sin(ph * 0.45f)
+                rot = w * 8f
+                ty = -abs(w) * f.h * 0.05f
+                sy = 1f + abs(w) * 0.03f
+            }
+            S.STAND -> {
+                val b = sin(ph * 0.18f)
+                sy = 1f + b * 0.025f; sx = 1f - b * 0.012f
+                rot = sin(ph * 0.05f) * 2f
+            }
+            S.SIT -> { sy = 1f + sin(ph * 0.12f) * 0.02f }
+            S.SPRAWL -> { sy = 1f + sin(ph * 0.1f) * 0.04f }
+            S.CREEP -> { sx = 1f + sin(ph * 0.45f) * 0.06f }
+            S.JUMP -> { if (vy < 0) { sy = 1.08f; sx = 0.94f } else { rot = sin(ph * 0.6f) * 6f } }
+            S.FALL -> { rot = (vx * 1.5f).coerceIn(-25f, 25f) + sin(ph * 0.7f) * 7f; sy = 1.04f; sx = 0.97f }
+            S.BOUNCE -> {}
+            S.DRAG -> {
+                // sarkaç: parmağın hızı iter, yerçekimi geri çeker
+                swingV += -swing * 0.08f - fingerVx / k * 0.35f
+                swingV *= 0.9f
+                swing = (swing + swingV).coerceIn(-40f, 40f)
+                rot = swing; top = true
+            }
+            S.WALL_CLIMB -> { rot = sin(ph * 0.5f) * 6f; ty = sin(ph * 0.5f) * f.h * 0.015f }
+            S.WALL_HOLD -> { rot = sin(ph * 0.1f) * 2f }
+            S.CEIL_WALK -> { rot = sin(ph * 0.4f) * 10f; top = true }
+            S.CEIL_HOLD -> { rot = sin(ph * 0.12f) * 4f; top = true }
+        }
+        if (s != S.DRAG) { swing = 0f; swingV = 0f }
+        view.pivotX = f.w / 2f
+        view.pivotY = if (top) f.h * 0.05f else f.h.toFloat()
+        view.rotation = rot
+        view.scaleX = (if (flip) -1f else 1f) * sx
+        view.scaleY = sy
+        view.translationY = ty
     }
 
     private fun show(n: Int, flip: Boolean) {
