@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.taskin26.ekrandostu"
         minSdk = 26
         targetSdk = 35
-        versionCode = 13
-        versionName = "2.2"
+        versionCode = 14
+        versionName = "2.3"
     }
 
     // Sabit anahtar: her yeni sürüm eskisinin üstüne kurulabilsin (kaldırıp yüklemek gerekmesin)

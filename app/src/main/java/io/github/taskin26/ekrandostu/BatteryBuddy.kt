@@ -38,8 +38,12 @@ class BatteryBuddy(private val ctx: Context, private val wm: WindowManager, priv
     private var charging = false
     private var tick = 0
     private var running = false
-    private var badgeW = 0            // yüzde etiketinin genişliği (0: etiket yok)
-    private var out: Bitmap? = null   // karakter + etiket birleşik görüntü
+    private var badgeW = 0                // karakter penceresinde etiket yok artık (ayrı pencere)
+    private var out: Bitmap? = null
+    private var badge: ImageView? = null      // pil simgesinin üstüne oturan yüzde etiketi
+    private var badgeLp: WindowManager.LayoutParams? = null
+    private var badgeBmp: Bitmap? = null
+    private var lastBadge = ""
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER
     }
@@ -104,9 +108,8 @@ class BatteryBuddy(private val ctx: Context, private val wm: WindowManager, priv
             removeView()
             val f = Characters.load(ctx, id, size) ?: return
             frames = f; key = k
-            text.textSize = sb * 0.62f
-            badgeW = if (label) (text.measureText("%100⚡") + sb * 0.9f).toInt() else 0
-            out = Bitmap.createBitmap(f.w + badgeW, f.h, Bitmap.Config.ARGB_8888)
+            badgeW = 0
+            out = Bitmap.createBitmap(f.w, f.h, Bitmap.Config.ARGB_8888)
             val v = ImageView(ctx).apply { scaleType = ImageView.ScaleType.FIT_XY }
             val p = WindowManager.LayoutParams(
                 f.w + badgeW, f.h, type,
@@ -126,7 +129,9 @@ class BatteryBuddy(private val ctx: Context, private val wm: WindowManager, priv
             v.alpha = Prefs.batteryAlpha(ctx) / 100f
             compose(if (onBar) 11 else 23)
             if (runCatching { wm.addView(v, p) }.isFailure) { view = null; lp = null; key = "" }
+            refreshBadge()
         } else {
+            refreshBadge()
             place()
             view?.alpha = Prefs.batteryAlpha(ctx) / 100f
             runCatching { wm.updateViewLayout(view, lp) }
@@ -149,6 +154,77 @@ class BatteryBuddy(private val ctx: Context, private val wm: WindowManager, priv
     private fun removeView() {
         view?.let { runCatching { wm.removeView(it) } }
         view = null; lp = null; key = ""
+        removeBadge()
+    }
+
+    private fun removeBadge() {
+        badge?.let { runCatching { wm.removeView(it) } }
+        badge = null; badgeLp = null; badgeBmp = null; lastBadge = ""
+    }
+
+    /** Yüzde etiketi: gerçek pil simgesi boyutunda, onun üstüne oturup kapatır. */
+    private fun refreshBadge() {
+        if (!Prefs.batteryLabel(ctx) || view == null) { removeBadge(); return }
+        val scale = Prefs.badgeSize(ctx) / 100f
+        val h = (dp(15f) * scale).toInt().coerceAtLeast(8)
+        text.textSize = h * 0.78f
+        val w = (text.measureText("100⚡") + h * 0.9f).toInt()
+        if (badge == null || badgeBmp?.width != w || badgeBmp?.height != h) {
+            removeBadge()
+            val v = ImageView(ctx).apply { scaleType = ImageView.ScaleType.FIT_XY }
+            val p = WindowManager.LayoutParams(
+                w, h, type,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                    WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                PixelFormat.TRANSLUCENT,
+            ).apply {
+                gravity = Gravity.TOP or Gravity.END
+                if (Build.VERSION.SDK_INT >= 28) {
+                    layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                }
+            }
+            badge = v; badgeLp = p
+            badgeBmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            placeBadge()
+            drawBadge(force = true)
+            if (runCatching { wm.addView(v, p) }.isFailure) { badge = null; badgeLp = null }
+        } else {
+            placeBadge()
+            runCatching { wm.updateViewLayout(badge, badgeLp) }
+        }
+    }
+
+    private fun placeBadge() {
+        val p = badgeLp ?: return
+        val sb = statusBarHeight()
+        p.x = dp(Prefs.badgeX(ctx).toFloat()).toInt()
+        val dy = dp(Prefs.badgeY(ctx).toFloat()).toInt()
+        // erişilebilirlikte durum çubuğunun ortasında; değilse çubuğun hemen altında
+        p.y = (if (onBar) (sb - p.height) / 2 else sb + dp(2f).toInt()) + dy
+    }
+
+    private fun drawBadge(force: Boolean = false) {
+        val v = badge ?: return
+        val b = badgeBmp ?: return
+        val label = level.toString() + if (charging) "⚡" else ""
+        val stateKey = "$label|$charging|${level <= 15}"
+        if (!force && stateKey == lastBadge) return
+        lastBadge = stateKey
+        val c = Canvas(b)
+        c.drawColor(0, PorterDuff.Mode.CLEAR)
+        val h = b.height.toFloat()
+        val r = RectF(0f, 0f, b.width.toFloat(), h)
+        pill.color = when {
+            charging -> Color.rgb(46, 160, 90)
+            level <= 15 -> Color.rgb(220, 60, 60)
+            else -> Color.rgb(45, 45, 52)
+        }
+        c.drawRoundRect(r, h * 0.35f, h * 0.35f, pill)
+        c.drawText(label, r.centerX(), r.centerY() - (text.descent() + text.ascent()) / 2, text)
+        v.setImageBitmap(b)
+        v.invalidate()
     }
 
     private fun animate() {
@@ -168,6 +244,7 @@ class BatteryBuddy(private val ctx: Context, private val wm: WindowManager, priv
             else -> 23
         }
         compose(n)
+        drawBadge()
         if (onBar) {
             v.pivotX = badgeW + f.w / 2f; v.pivotY = f.h.toFloat()
             v.rotation = 0f
@@ -188,23 +265,6 @@ class BatteryBuddy(private val ctx: Context, private val wm: WindowManager, priv
         val c = Canvas(b)
         c.drawColor(0, PorterDuff.Mode.CLEAR)
         c.drawBitmap(f.get(n), badgeW.toFloat(), 0f, null)
-        if (badgeW > 0) {
-            val p = lp
-            val sb = statusBarHeight()
-            // etiketi durum çubuğu hizasına (oturma) ya da hemen altına (sarkma) yerleştir
-            val h = sb * 0.82f
-            val cy = if (onBar) (sb / 2f - (p?.y ?: 0)) else (f.ceilTop + h * 0.8f)
-            val top = cy.coerceIn(h / 2, f.h - h / 2) - h / 2
-            val r = RectF(2f, top, badgeW - 4f, top + h)
-            pill.color = when {
-                charging -> Color.rgb(46, 160, 90)
-                level <= 15 -> Color.rgb(220, 60, 60)
-                else -> Color.argb(215, 40, 40, 48)
-            }
-            c.drawRoundRect(r, h / 2, h / 2, pill)
-            val label = "%" + level + if (charging) "⚡" else ""
-            c.drawText(label, r.centerX(), r.centerY() - (text.descent() + text.ascent()) / 2, text)
-        }
         v.setImageBitmap(b)
         v.invalidate()
     }

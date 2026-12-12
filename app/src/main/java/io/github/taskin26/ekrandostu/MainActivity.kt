@@ -277,9 +277,15 @@ class MainActivity : Activity() {
             content.addView(slider("Yükseklik", -20, 60, Prefs.batteryY(this)) { Prefs.setBatteryY(this, it); updateBuddy() })
             content.addView(slider("Boyut", 100, 400, Prefs.batterySize(this)) { Prefs.setBatterySize(this, it); updateBuddy() })
             content.addView(slider("Görünürlük (%)", 30, 100, Prefs.batteryAlpha(this)) { Prefs.setBatteryAlpha(this, it); updateBuddy() })
-            content.addView(switch("Pil yüzdesini karakterin yanında göster", Prefs.batteryLabel(this)) { v ->
-                Prefs.setBatteryLabel(this, v); updateBuddy()
+            content.addView(switch("Pil yüzdesi etiketi (gerçek pil simgesinin üstüne)", Prefs.batteryLabel(this)) { v ->
+                Prefs.setBatteryLabel(this, v); updateBuddy(); later { build() }
             })
+            if (Prefs.batteryLabel(this)) {
+                content.addView(slider("Etiket konumu (sağdan)", 0, 200, Prefs.badgeX(this)) { Prefs.setBadgeX(this, it); updateBuddy() })
+                content.addView(slider("Etiket yüksekliği", -20, 20, Prefs.badgeY(this)) { Prefs.setBadgeY(this, it); updateBuddy() })
+                content.addView(slider("Etiket boyutu (%)", 50, 200, Prefs.badgeSize(this)) { Prefs.setBadgeSize(this, it); updateBuddy() })
+                content.addView(text("Etiketi telefonun kendi pil simgesinin tam üstüne getir; onu kapatır, yüzdeyi bizim etiket gösterir.", 13f, soft).apply { setPadding(dp(4), 0, dp(4), dp(6)) })
+            }
             content.addView(text(if (onBar) "Şarj olurken sevinçle zıplar, pil %15'in altına düşünce yatar." else "Şarj olurken neşeyle sallanır, pil %15'in altına düşünce sarkıp kalır.", 13f, soft).apply { setPadding(dp(4), 0, dp(4), dp(6)) })
         }
     }
