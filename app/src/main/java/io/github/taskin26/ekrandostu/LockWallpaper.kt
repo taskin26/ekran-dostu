@@ -48,6 +48,7 @@ class LockWallpaper : WallpaperService() {
         }
 
         override fun onVisibilityChanged(v: Boolean) {
+            if (v && !visible && km.isKeyguardLocked) lockIndex++   // her kilit ekranı açılışında sıradaki resim
             visible = v
             handler.removeCallbacks(loop)
             if (v) handler.post(loop)
@@ -88,12 +89,29 @@ class LockWallpaper : WallpaperService() {
             }
         }
 
+        private var lockIndex = 0
+        private var shownPath = ""
+
+        /** Ana ekran: ana.jpg; kilit ekranı: kilit_*.jpg sırayla (her kilitlenişte bir sonraki). */
+        private fun bgFiles(locked: Boolean): List<File> {
+            val dir = File(filesDir, "duvar")
+            val old = File(filesDir, "duvar.jpg")
+            val home = File(dir, "ana.jpg")
+            val locks = dir.listFiles { f -> f.name.startsWith("kilit_") }?.sortedBy { it.name }.orEmpty()
+            val homeList = listOf(home, old).filter { it.exists() }
+            return if (locked) locks.ifEmpty { homeList } else homeList.ifEmpty { locks }
+        }
+
         private fun loadBg() {
-            val file = File(filesDir, "duvar.jpg")
-            val stamp = if (file.exists()) file.lastModified() else 0L
-            if (stamp == bgStamp || w == 0) return
-            bgStamp = stamp
-            bg = if (stamp == 0L) null else runCatching { BitmapFactory.decodeFile(file.path) }.getOrNull()
+            if (w == 0) return
+            val locked = km.isKeyguardLocked
+            val files = bgFiles(locked)
+            val file = if (files.isEmpty()) null else files[if (locked) lockIndex % files.size else 0]
+            val key = file?.let { it.path + it.lastModified() } ?: ""
+            if (key == shownPath && bgStamp != -1L) return
+            shownPath = key; bgStamp = 0L
+            bg?.recycle()
+            bg = file?.let { f -> runCatching { BitmapFactory.decodeFile(f.path) }.getOrNull() }
         }
 
         private fun drawBg(c: Canvas) {

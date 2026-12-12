@@ -39,6 +39,7 @@ class MainActivity : Activity() {
     private val reqImport = 7
     private val reqPhoto = 8
     private val reqBg = 9
+    private val reqBgLock = 10
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -175,8 +176,15 @@ class MainActivity : Activity() {
                 content.addView(button("Kilit ekranı duvar kâğıdını uygula", filled = false) { askWallpaper() })
                 content.gap(6)
             }
-            content.addView(button("Kilit ekranı arka plan resmini seç", filled = false) { pickBg() })
-            content.addView(text("Karakterler duvar kâğıdının üstünde, kilit ekranında gezer. Kilit açılınca normal ekran üstü karakterler devam eder. Kapatmak için bu anahtarı kapatman yeterli; istersen telefonun ayarlarından başka bir duvar kâğıdı da seçebilirsin.", 13f, soft).apply {
+            content.addView(button("Ana ekran resmini seç", filled = false) { pickBg(false) })
+            content.gap(6)
+            content.addView(button("Kilit ekranı resimlerini seç", filled = false) { pickBg(true) })
+            content.gap(6)
+            content.addView(button("Resimleri sıfırla", filled = false) {
+                java.io.File(filesDir, "duvar").deleteRecursively(); java.io.File(filesDir, "duvar.jpg").delete()
+                Toast.makeText(this, "Resimler kaldırıldı", Toast.LENGTH_SHORT).show()
+            })
+            content.addView(text("Ana ekran ve kilit ekranı için ayrı resim seçebilirsin. Kilit ekranı için birden çok resim seçersen, telefon her kilitlendiğinde sıradaki resim gelir. Resimleri istediğin zaman buradan değiştirebilirsin. Kapatmak için anahtarı kapatman yeterli.", 13f, soft).apply {
                 setPadding(dp(4), dp(6), dp(4), 0)
             })
         }
@@ -293,24 +301,39 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun pickBg() {
+    private fun pickBg(lock: Boolean) {
         val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "image/*"
+            if (lock) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
         }
         @Suppress("DEPRECATION")
-        startActivityForResult(i, reqBg)
+        startActivityForResult(i, if (lock) reqBgLock else reqBg)
     }
 
-    private fun saveBg(uri: Uri) {
+    private fun saveBg(uris: List<Uri>, lock: Boolean) {
         Thread {
-            val ok = runCatching {
-                val b = ImageCharacter.load(this, uri, 2400) ?: error("resim yok")
-                java.io.FileOutputStream(java.io.File(filesDir, "duvar.jpg")).use {
-                    b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it)
+            val dir = java.io.File(filesDir, "duvar").apply { mkdirs() }
+            if (lock) dir.listFiles { f -> f.name.startsWith("kilit_") }?.forEach { it.delete() }
+            var n = 0
+            uris.take(30).forEachIndexed { idx, uri ->
+                runCatching {
+                    val b = ImageCharacter.load(this, uri, 2400) ?: error("resim yok")
+                    val name = if (lock) "kilit_%02d.jpg".format(idx) else "ana.jpg"
+                    java.io.FileOutputStream(java.io.File(dir, name)).use {
+                        b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it)
+                    }
+                    n++
                 }
-            }.isSuccess
-            main.post { Toast.makeText(this, if (ok) "Arka plan ayarlandı" else "Resim açılamadı", Toast.LENGTH_SHORT).show() }
+            }
+            main.post {
+                val msg = when {
+                    n == 0 -> "Resim açılamadı"
+                    lock -> "$n kilit ekranı resmi ayarlandı"
+                    else -> "Ana ekran resmi ayarlandı"
+                }
+                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+            }
         }.start()
     }
 
@@ -381,8 +404,11 @@ class MainActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == reqBg && resultCode == RESULT_OK) {
-            data?.data?.let { saveBg(it) }
+        if ((requestCode == reqBg || requestCode == reqBgLock) && resultCode == RESULT_OK && data != null) {
+            val list = mutableListOf<Uri>()
+            data.clipData?.let { cd -> for (k in 0 until cd.itemCount) list += cd.getItemAt(k).uri }
+            data.data?.let { if (it !in list) list += it }
+            if (list.isNotEmpty()) saveBg(list, requestCode == reqBgLock)
             return
         }
         if (requestCode == reqPhoto && resultCode == RESULT_OK) {
