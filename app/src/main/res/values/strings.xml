@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="duvar_aciklama">Kilit ekranında karakterler gezer</string>
+    <string name="erisim_aciklama">Ekran Dostu bu izni yalnızca çizim için kullanır: pilin üstünde oturan karakter ve kilit ekranında gezen karakterler. Ekrandaki hiçbir yazıyı ya da bilgiyi okumaz, uygulamanın internet izni de yoktur.</string>
 </resources>

@@ -91,7 +91,7 @@ class PetService : Service(), PetHost {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (!foreground()) { stopSelf(); return START_NOT_STICKY }
-        if (!Settings.canDrawOverlays(this)) { clearAll(); stopSelf(); return START_NOT_STICKY }
+        if (!Settings.canDrawOverlays(this) && !PetAccessibility.isOn()) { clearAll(); stopSelf(); return START_NOT_STICKY }
         when (intent?.action) {
             ACTION_ADD -> {
                 val id = intent.getStringExtra(EXTRA_CHAR)
@@ -139,6 +139,12 @@ class PetService : Service(), PetHost {
 
     private fun addPet(id: String) {
         val f = frames(id) ?: return
+        val a = PetAccessibility.instance
+        if (a != null && Prefs.a11yPets(this)) {
+            // erişilebilirlik katmanı: kilit ekranında da görünür
+            val ok = runCatching { pets += Pet(a, a.wm, id, f, this, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY) }.isSuccess
+            if (ok) return
+        }
         runCatching { pets += Pet(this, wm, id, f, this) }
     }
 

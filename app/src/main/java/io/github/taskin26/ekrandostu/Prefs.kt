@@ -17,6 +17,19 @@ object Prefs {
     fun lockPets(c: Context) = p(c).getBoolean("kilit", false)
     fun setLockPets(c: Context, v: Boolean) = p(c).edit().putBoolean("kilit", v).apply()
 
+    fun batteryBuddy(c: Context) = p(c).getBoolean("pil", true)
+    fun setBatteryBuddy(c: Context, v: Boolean) = p(c).edit().putBoolean("pil", v).apply()
+    fun batteryChar(c: Context) = p(c).getString("pil_karakter", "").orEmpty()
+    fun setBatteryChar(c: Context, v: String) = p(c).edit().putString("pil_karakter", v).apply()
+    fun batterySize(c: Context) = p(c).getInt("pil_boyut", 180)
+    fun setBatterySize(c: Context, v: Int) = p(c).edit().putInt("pil_boyut", v).apply()
+    fun batteryX(c: Context) = p(c).getInt("pil_x", 6)
+    fun setBatteryX(c: Context, v: Int) = p(c).edit().putInt("pil_x", v).apply()
+    fun batteryY(c: Context) = p(c).getInt("pil_y", 0)
+    fun setBatteryY(c: Context, v: Int) = p(c).edit().putInt("pil_y", v).apply()
+    fun a11yPets(c: Context) = p(c).getBoolean("erisim_kilit", true)
+    fun setA11yPets(c: Context, v: Boolean) = p(c).edit().putBoolean("erisim_kilit", v).apply()
+
     fun active(c: Context): List<String> =
         p(c).getString("aktif", "").orEmpty().split('|').filter { it.isNotBlank() }
 

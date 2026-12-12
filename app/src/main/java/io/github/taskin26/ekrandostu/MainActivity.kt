@@ -165,7 +165,39 @@ class MainActivity : Activity() {
         content.addView(switch("Tavanda gezsin", Prefs.ceiling(this)) { Prefs.setCeiling(this, it); refreshService() })
 
         content.gap(16)
-        content.addView(text("Kilit ekranı", 17f, ink, true))
+        content.addView(text("Pil ve kilit ekranı (Erişilebilirlik)", 17f, ink, true))
+        val on = PetAccessibility.isOn()
+        content.addView(text(if (on) "Erişilebilirlik izni açık." else "Bu özellikler için Erişilebilirlik izni gerekiyor.", 14f, if (on) pink else soft))
+        if (!on) {
+            content.gap(6)
+            content.addView(button("Erişilebilirlik iznini aç") {
+                runCatching { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+            })
+            content.gap(6)
+            content.addView(button("İzin kilitliyse: Uygulama bilgileri", filled = false) {
+                runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
+            })
+            content.addView(text("1) \"Erişilebilirlik iznini aç\" → Yüklü uygulamalar → Ekran Dostu → aç.\n2) Gri ve kilitli görünüyorsa: \"Uygulama bilgileri\"ne gir, sağ üstteki ⋮ menüsünden \"Kısıtlanmış ayarlara izin ver\" de, sonra 1. adımı tekrarla.\nEkran Dostu bu izinle yalnızca çizim yapar, ekrandaki hiçbir şeyi okumaz.", 13f, soft).apply {
+                setPadding(dp(4), dp(6), dp(4), 0); setLineSpacing(0f, 1.15f)
+            })
+        }
+        content.addView(switch("Pilin üstünde karakter otursun", Prefs.batteryBuddy(this)) { v ->
+            Prefs.setBatteryBuddy(this, v); PetAccessibility.instance?.refresh()
+        })
+        if (Prefs.batteryBuddy(this)) {
+            content.addView(button("Pil karakterini seç", filled = false) { chooseBatteryChar() })
+            content.gap(4)
+            content.addView(slider("Konum (sağdan)", 0, 300, Prefs.batteryX(this)) { Prefs.setBatteryX(this, it); PetAccessibility.instance?.refresh() })
+            content.addView(slider("Yükseklik", -20, 40, Prefs.batteryY(this)) { Prefs.setBatteryY(this, it); PetAccessibility.instance?.refresh() })
+            content.addView(slider("Boyut", 100, 400, Prefs.batterySize(this)) { Prefs.setBatterySize(this, it); PetAccessibility.instance?.refresh() })
+            content.addView(text("Şarj olurken sevinçle zıplar, pil %15'in altına düşünce yatar, gerisinde oturur.", 13f, soft).apply { setPadding(dp(4), 0, dp(4), dp(6)) })
+        }
+        content.addView(switch("Ekrandaki karakterler kilit ekranında da gezsin", Prefs.a11yPets(this)) { v ->
+            Prefs.setA11yPets(this, v); refreshService()
+        })
+
+        content.gap(16)
+        content.addView(text("Kilit ekranı (duvar kâğıdı yöntemi)", 17f, ink, true))
         content.addView(switch("Kilit ekranında da gezsinler", Prefs.lockPets(this)) { on ->
             Prefs.setLockPets(this, on)
             if (on && !wallpaperActive()) askWallpaper()
@@ -249,6 +281,37 @@ class MainActivity : Activity() {
         isChecked = on
         setPadding(0, dp(6), 0, dp(6))
         setOnCheckedChangeListener { _, v -> changed(v) }
+    }
+
+    private fun slider(label: String, min: Int, max: Int, value: Int, changed: (Int) -> Unit): View {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(4), 0, dp(4)) }
+        val t = text("$label: $value", 14f)
+        box.addView(t)
+        box.addView(SeekBar(this).apply {
+            this.max = max - min
+            progress = value - min
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(s: SeekBar, p: Int, fromUser: Boolean) {
+                    t.text = "$label: ${p + min}"
+                    if (fromUser) changed(p + min)
+                }
+                override fun onStartTrackingTouch(s: SeekBar) {}
+                override fun onStopTrackingTouch(s: SeekBar) {}
+            })
+        })
+        return box
+    }
+
+    private fun chooseBatteryChar() {
+        val chars = Characters.list(this)
+        AlertDialog.Builder(this)
+            .setTitle("Pilin üstünde kim otursun?")
+            .setItems(chars.map { it.name }.toTypedArray()) { _, i ->
+                Prefs.setBatteryChar(this, chars[i].id)
+                PetAccessibility.instance?.refresh()
+                Toast.makeText(this, "${chars[i].name} pilin üstüne oturdu", Toast.LENGTH_SHORT).show()
+            }
+            .show()
     }
 
     private fun later(block: () -> Unit) = main.postDelayed(block, 350)

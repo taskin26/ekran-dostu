@@ -28,14 +28,21 @@ interface PetHost {
  * Kareler Shimeji numaralandırmasındadır, resimler sola bakar.
  */
 @SuppressLint("ClickableViewAccessibility")
-class Pet(ctx: Context, private val wm: WindowManager, val charId: String, private val f: Frames, private val host: PetHost) {
+class Pet(
+    ctx: Context,
+    private val wm: WindowManager,
+    val charId: String,
+    private val f: Frames,
+    private val host: PetHost,
+    windowType: Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+) {
 
     private enum class S { STAND, WALK, SIT, SPRAWL, CREEP, JUMP, FALL, BOUNCE, DRAG, WALL_HOLD, WALL_CLIMB, CEIL_HOLD, CEIL_WALK }
 
     private val view = ImageView(ctx).apply { scaleType = ImageView.ScaleType.FIT_XY }
     private val lp = WindowManager.LayoutParams(
         f.w, f.h,
-        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+        windowType,
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
