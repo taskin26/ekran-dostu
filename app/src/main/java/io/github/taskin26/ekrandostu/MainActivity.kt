@@ -276,6 +276,7 @@ class MainActivity : Activity() {
             content.addView(slider("Konum (sağdan)", 0, 300, Prefs.batteryX(this)) { Prefs.setBatteryX(this, it); updateBuddy() })
             content.addView(slider("Yükseklik", -20, 60, Prefs.batteryY(this)) { Prefs.setBatteryY(this, it); updateBuddy() })
             content.addView(slider("Boyut", 100, 400, Prefs.batterySize(this)) { Prefs.setBatterySize(this, it); updateBuddy() })
+            content.addView(switch("Arada ayağa kalksın", Prefs.batteryStand(this)) { v -> Prefs.setBatteryStand(this, v); updateBuddy() })
             content.addView(slider("Görünürlük (%)", 30, 100, Prefs.batteryAlpha(this)) { Prefs.setBatteryAlpha(this, it); updateBuddy() })
             content.addView(switch("Pil yüzdesi etiketi (gerçek pil simgesinin üstüne)", Prefs.batteryLabel(this)) { v ->
                 Prefs.setBatteryLabel(this, v); updateBuddy(); later { build() }

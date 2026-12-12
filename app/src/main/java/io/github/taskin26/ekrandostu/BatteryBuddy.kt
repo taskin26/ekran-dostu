@@ -44,6 +44,7 @@ class BatteryBuddy(private val ctx: Context, private val wm: WindowManager, priv
     private var badgeLp: WindowManager.LayoutParams? = null
     private var badgeBmp: Bitmap? = null
     private var lastBadge = ""
+    private var standOk = true
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER
     }
@@ -97,6 +98,7 @@ class BatteryBuddy(private val ctx: Context, private val wm: WindowManager, priv
     }
 
     fun refresh() {
+        standOk = Prefs.batteryStand(ctx)
         if (!Prefs.batteryBuddy(ctx)) { removeView(); return }
         val id = Prefs.batteryChar(ctx).takeIf { it.isNotEmpty() && Characters.exists(ctx, it) }
             ?: Prefs.active(ctx).firstOrNull() ?: "b:pamuk"
@@ -168,8 +170,8 @@ class BatteryBuddy(private val ctx: Context, private val wm: WindowManager, priv
         val scale = Prefs.badgeSize(ctx) / 100f
         val h = (dp(15f) * scale).toInt().coerceAtLeast(8)
         text.textSize = h * 0.78f
-        val w = (text.measureText("100⚡") + h * 0.9f).toInt()
-        if (badge == null || badgeBmp?.width != w || badgeBmp?.height != h) {
+        val w = badgeWidth(h)
+        if (badge == null || badgeBmp?.height != h) {
             removeBadge()
             val v = ImageView(ctx).apply { scaleType = ImageView.ScaleType.FIT_XY }
             val p = WindowManager.LayoutParams(
@@ -196,6 +198,11 @@ class BatteryBuddy(private val ctx: Context, private val wm: WindowManager, priv
         }
     }
 
+    private fun badgeLabel() = level.toString() + if (charging) "⚡" else ""
+
+    /** Etiket yazının kendisi kadar geniş olur (sağa yaslı, sola doğru büyür). */
+    private fun badgeWidth(h: Int) = (text.measureText(badgeLabel()) + h * 0.8f).toInt().coerceAtLeast((h * 1.5f).toInt())
+
     private fun placeBadge() {
         val p = badgeLp ?: return
         val sb = statusBarHeight()
@@ -207,11 +214,17 @@ class BatteryBuddy(private val ctx: Context, private val wm: WindowManager, priv
 
     private fun drawBadge(force: Boolean = false) {
         val v = badge ?: return
-        val b = badgeBmp ?: return
-        val label = level.toString() + if (charging) "⚡" else ""
+        var b = badgeBmp ?: return
+        val label = badgeLabel()
         val stateKey = "$label|$charging|${level <= 15}"
         if (!force && stateKey == lastBadge) return
         lastBadge = stateKey
+        val w = badgeWidth(b.height)
+        if (w != b.width) {
+            b = Bitmap.createBitmap(w, b.height, Bitmap.Config.ARGB_8888)
+            badgeBmp = b
+            badgeLp?.let { it.width = w; runCatching { wm.updateViewLayout(v, it) } }
+        }
         val c = Canvas(b)
         c.drawColor(0, PorterDuff.Mode.CLEAR)
         val h = b.height.toFloat()
@@ -235,7 +248,7 @@ class BatteryBuddy(private val ctx: Context, private val wm: WindowManager, priv
             charging && level >= 100 -> if ((tick / 3) % 2 == 0) 22 else 19
             charging -> if ((tick / 2) % 2 == 0) 22 else 1
             level <= 15 -> 21
-            (tick % 40) in 30..34 -> 1
+            standOk && (tick % 40) in 30..34 -> 1
             else -> 11
         } else when {
             charging -> intArrayOf(25, 23, 24, 23)[(tick / 2) % 4]   // şarjda neşeyle sallanır
