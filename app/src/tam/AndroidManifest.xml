@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tam sürüm: pil karakteri ve kilit ekranı için erişilebilirlik hizmeti -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <service
+            android:name=".PetAccessibility"
+            android:exported="true"
+            android:label="Ekran Dostu"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/erisilebilirlik" />
+        </service>
+    </application>
+</manifest>

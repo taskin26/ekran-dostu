@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.taskin26.ekrandostu"
         minSdk = 26
         targetSdk = 35
-        versionCode = 9
-        versionName = "1.8"
+        versionCode = 10
+        versionName = "1.9"
     }
 
     // Sabit anahtar: her yeni sürüm eskisinin üstüne kurulabilsin (kaldırıp yüklemek gerekmesin)
@@ -23,6 +23,13 @@ android {
             keyAlias = "ekrandostu"
             keyPassword = "ekrandostu"
         }
+    }
+
+    // tam: erişilebilirlik hizmetiyle (pil karakteri, kilit ekranı); sade: o izin olmadan
+    flavorDimensions += "surum"
+    productFlavors {
+        create("tam") { dimension = "surum" }
+        create("sade") { dimension = "surum"; versionNameSuffix = "-sade" }
     }
 
     buildTypes {

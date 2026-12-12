@@ -164,37 +164,7 @@ class MainActivity : Activity() {
         content.addView(switch("Duvarlara tırmansın", Prefs.climb(this)) { Prefs.setClimb(this, it); refreshService() })
         content.addView(switch("Tavanda gezsin", Prefs.ceiling(this)) { Prefs.setCeiling(this, it); refreshService() })
 
-        content.gap(16)
-        content.addView(text("Pil ve kilit ekranı (Erişilebilirlik)", 17f, ink, true))
-        val on = PetAccessibility.isOn()
-        content.addView(text(if (on) "Erişilebilirlik izni açık." else "Bu özellikler için Erişilebilirlik izni gerekiyor.", 14f, if (on) pink else soft))
-        if (!on) {
-            content.gap(6)
-            content.addView(button("Erişilebilirlik iznini aç") {
-                runCatching { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-            })
-            content.gap(6)
-            content.addView(button("İzin kilitliyse: Uygulama bilgileri", filled = false) {
-                runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
-            })
-            content.addView(text("1) \"Erişilebilirlik iznini aç\" → Yüklü uygulamalar → Ekran Dostu → aç.\n2) Gri ve kilitli görünüyorsa: \"Uygulama bilgileri\"ne gir, sağ üstteki ⋮ menüsünden \"Kısıtlanmış ayarlara izin ver\" de, sonra 1. adımı tekrarla.\nEkran Dostu bu izinle yalnızca çizim yapar, ekrandaki hiçbir şeyi okumaz.", 13f, soft).apply {
-                setPadding(dp(4), dp(6), dp(4), 0); setLineSpacing(0f, 1.15f)
-            })
-        }
-        content.addView(switch("Pilin üstünde karakter otursun", Prefs.batteryBuddy(this)) { v ->
-            Prefs.setBatteryBuddy(this, v); PetAccessibility.instance?.refresh()
-        })
-        if (Prefs.batteryBuddy(this)) {
-            content.addView(button("Pil karakterini seç", filled = false) { chooseBatteryChar() })
-            content.gap(4)
-            content.addView(slider("Konum (sağdan)", 0, 300, Prefs.batteryX(this)) { Prefs.setBatteryX(this, it); PetAccessibility.instance?.refresh() })
-            content.addView(slider("Yükseklik", -20, 40, Prefs.batteryY(this)) { Prefs.setBatteryY(this, it); PetAccessibility.instance?.refresh() })
-            content.addView(slider("Boyut", 100, 400, Prefs.batterySize(this)) { Prefs.setBatterySize(this, it); PetAccessibility.instance?.refresh() })
-            content.addView(text("Şarj olurken sevinçle zıplar, pil %15'in altına düşünce yatar, gerisinde oturur.", 13f, soft).apply { setPadding(dp(4), 0, dp(4), dp(6)) })
-        }
-        content.addView(switch("Ekrandaki karakterler kilit ekranında da gezsin", Prefs.a11yPets(this)) { v ->
-            Prefs.setA11yPets(this, v); refreshService()
-        })
+        if (hasA11y()) a11ySection()
 
         content.gap(16)
         content.addView(text("Kilit ekranı (duvar kâğıdı yöntemi)", 17f, ink, true))
@@ -281,6 +251,46 @@ class MainActivity : Activity() {
         isChecked = on
         setPadding(0, dp(6), 0, dp(6))
         setOnCheckedChangeListener { _, v -> changed(v) }
+    }
+
+    /** Sade sürümde erişilebilirlik hizmeti yoktur. */
+    private fun hasA11y() = runCatching {
+        packageManager.getServiceInfo(ComponentName(this, PetAccessibility::class.java), 0); true
+    }.getOrDefault(false)
+
+    private fun a11ySection() {
+        content.gap(16)
+        content.addView(text("Pil ve kilit ekranı (Erişilebilirlik)", 17f, ink, true))
+        val on = PetAccessibility.isOn()
+        content.addView(text(if (on) "Erişilebilirlik izni açık." else "Bu özellikler için Erişilebilirlik izni gerekiyor.", 14f, if (on) pink else soft))
+        if (!on) {
+            content.gap(6)
+            content.addView(button("Erişilebilirlik iznini aç") {
+                runCatching { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+            })
+            content.gap(6)
+            content.addView(button("İzin kilitliyse: Uygulama bilgileri", filled = false) {
+                runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
+            })
+            content.addView(text("1) \"Erişilebilirlik iznini aç\" → Yüklü uygulamalar → Ekran Dostu → aç.\n2) Gri ve kilitli görünüyorsa: \"Uygulama bilgileri\"ne gir, sağ üstteki ⋮ menüsünden \"Kısıtlanmış ayarlara izin ver\" de, sonra 1. adımı tekrarla.\nEkran Dostu bu izinle yalnızca çizim yapar, ekrandaki hiçbir şeyi okumaz.", 13f, soft).apply {
+                setPadding(dp(4), dp(6), dp(4), 0); setLineSpacing(0f, 1.15f)
+            })
+        }
+        content.addView(switch("Pilin üstünde karakter otursun", Prefs.batteryBuddy(this)) { v ->
+            Prefs.setBatteryBuddy(this, v); PetAccessibility.instance?.refresh()
+        })
+        if (Prefs.batteryBuddy(this)) {
+            content.addView(button("Pil karakterini seç", filled = false) { chooseBatteryChar() })
+            content.gap(4)
+            content.addView(slider("Konum (sağdan)", 0, 300, Prefs.batteryX(this)) { Prefs.setBatteryX(this, it); PetAccessibility.instance?.refresh() })
+            content.addView(slider("Yükseklik", -20, 40, Prefs.batteryY(this)) { Prefs.setBatteryY(this, it); PetAccessibility.instance?.refresh() })
+            content.addView(slider("Boyut", 100, 400, Prefs.batterySize(this)) { Prefs.setBatterySize(this, it); PetAccessibility.instance?.refresh() })
+            content.addView(text("Şarj olurken sevinçle zıplar, pil %15'in altına düşünce yatar, gerisinde oturur.", 13f, soft).apply { setPadding(dp(4), 0, dp(4), dp(6)) })
+        }
+        content.addView(switch("Ekrandaki karakterler kilit ekranında da gezsin", Prefs.a11yPets(this)) { v ->
+            Prefs.setA11yPets(this, v); refreshService()
+        })
+
     }
 
     private fun slider(label: String, min: Int, max: Int, value: Int, changed: (Int) -> Unit): View {

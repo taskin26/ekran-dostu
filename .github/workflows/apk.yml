@@ -21,12 +21,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.14.3
-      - run: gradle --no-daemon :app:assembleRelease
+      - run: gradle --no-daemon :app:assembleTamRelease :app:assembleSadeRelease
       - name: APK'yı yayımla
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/release/app-release.apk ekran-dostu.apk
-          gh release create "surum-${{ github.run_number }}" ekran-dostu.apk \
+          cp app/build/outputs/apk/tam/release/app-tam-release.apk ekran-dostu.apk
+          cp app/build/outputs/apk/sade/release/app-sade-release.apk ekran-dostu-sade.apk
+          gh release create "surum-${{ github.run_number }}" ekran-dostu.apk ekran-dostu-sade.apk \
             --target "$GITHUB_SHA" --title "Ekran Dostu (derleme ${{ github.run_number }})" \
-            --notes "Telefona indirip kur: ekran-dostu.apk" --latest
+            --notes "ekran-dostu.apk: tam sürüm (pil karakteri, kilit ekranı). ekran-dostu-sade.apk: erişilebilirlik izni olmayan sürüm." --latest
