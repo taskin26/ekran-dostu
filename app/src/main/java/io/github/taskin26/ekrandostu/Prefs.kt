@@ -1,0 +1,24 @@
+package io.github.taskin26.ekrandostu
+
+import android.content.Context
+
+object Prefs {
+    private fun p(c: Context) = c.getSharedPreferences("ayarlar", Context.MODE_PRIVATE)
+
+    fun size(c: Context) = p(c).getInt("boyut", 80)
+    fun setSize(c: Context, v: Int) = p(c).edit().putInt("boyut", v).apply()
+
+    fun climb(c: Context) = p(c).getBoolean("tirman", true)
+    fun setClimb(c: Context, v: Boolean) = p(c).edit().putBoolean("tirman", v).apply()
+
+    fun ceiling(c: Context) = p(c).getBoolean("tavan", true)
+    fun setCeiling(c: Context, v: Boolean) = p(c).edit().putBoolean("tavan", v).apply()
+
+    fun active(c: Context): List<String> =
+        p(c).getString("aktif", "").orEmpty().split('|').filter { it.isNotBlank() }
+
+    fun setActive(c: Context, ids: List<String>) = p(c).edit().putString("aktif", ids.joinToString("|")).commit()
+
+    fun askedNotifications(c: Context) = p(c).getBoolean("bildirim_soruldu", false)
+    fun setAskedNotifications(c: Context) = p(c).edit().putBoolean("bildirim_soruldu", true).apply()
+}
