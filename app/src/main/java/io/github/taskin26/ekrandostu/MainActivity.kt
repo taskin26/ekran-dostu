@@ -171,6 +171,11 @@ class MainActivity : Activity() {
 
         content.gap(16)
         content.addView(text("Kilit ekranı (duvar kâğıdı yöntemi)", 17f, ink, true))
+        if (PetAccessibility.isOn() && Prefs.a11yPets(this)) {
+            content.addView(text("Erişilebilirlik açık olduğu için karakterler kilit ekranında zaten geziyor; bu yönteme gerek yok. Açık kalsa da kopya karakter çizmez, sadece arka plan resmini gösterir.", 13f, soft).apply {
+                setPadding(dp(4), 0, dp(4), dp(4))
+            })
+        }
         content.addView(switch("Kilit ekranında da gezsinler", Prefs.lockPets(this)) { on ->
             Prefs.setLockPets(this, on)
             if (on && !wallpaperActive()) askWallpaper()

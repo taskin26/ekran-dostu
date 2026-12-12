@@ -139,7 +139,9 @@ class LockWallpaper : WallpaperService() {
             try {
                 drawBg(c)
                 val ctx = this@LockWallpaper
-                val show = Prefs.lockPets(ctx) && km.isKeyguardLocked
+                // erişilebilirlik katmanı kilit ekranında zaten gerçek karakterleri gösteriyorsa ikinci kopya çizme
+                val a11yOnLock = PetAccessibility.isOn() && Prefs.a11yPets(ctx) && Prefs.active(ctx).isNotEmpty()
+                val show = Prefs.lockPets(ctx) && km.isKeyguardLocked && !a11yOnLock
                 if (show) {
                     syncPets()
                     val g = ground()
