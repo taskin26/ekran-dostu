@@ -164,6 +164,7 @@ class MainActivity : Activity() {
         content.addView(switch("Duvarlara tırmansın", Prefs.climb(this)) { Prefs.setClimb(this, it); refreshService() })
         content.addView(switch("Tavanda gezsin", Prefs.ceiling(this)) { Prefs.setCeiling(this, it); refreshService() })
 
+        batterySection()
         if (hasA11y()) a11ySection()
 
         content.gap(16)
@@ -253,6 +254,39 @@ class MainActivity : Activity() {
         setOnCheckedChangeListener { _, v -> changed(v) }
     }
 
+    private fun batterySection() {
+        content.gap(16)
+        content.addView(text("Pil karakteri", 17f, ink, true))
+        val onBar = PetAccessibility.isOn()
+        content.addView(text(if (onBar) "Durum çubuğunda, pilin yanında oturur." else "Durum çubuğunun altından, pilin altında sarkar.", 13f, soft))
+        content.addView(switch("Pil karakteri açık", Prefs.batteryBuddy(this)) { v ->
+            Prefs.setBatteryBuddy(this, v); updateBuddy()
+            later { build() }
+        })
+        if (Prefs.batteryBuddy(this)) {
+            content.addView(button("Pil karakterini seç", filled = false) { chooseBatteryChar() })
+            content.gap(4)
+            content.addView(slider("Konum (sağdan)", 0, 300, Prefs.batteryX(this)) { Prefs.setBatteryX(this, it); updateBuddy() })
+            content.addView(slider("Yükseklik", -20, 60, Prefs.batteryY(this)) { Prefs.setBatteryY(this, it); updateBuddy() })
+            content.addView(slider("Boyut", 100, 400, Prefs.batterySize(this)) { Prefs.setBatterySize(this, it); updateBuddy() })
+            content.addView(text(if (onBar) "Şarj olurken sevinçle zıplar, pil %15'in altına düşünce yatar." else "Şarj olurken neşeyle sallanır, pil %15'in altına düşünce sarkıp kalır.", 13f, soft).apply { setPadding(dp(4), 0, dp(4), dp(6)) })
+        }
+    }
+
+    private var buddyPending = false
+
+    /** Kaydırıcılar hızlı değiştiği için güncellemeyi biraz geciktirerek toplar. */
+    private fun updateBuddy() {
+        if (buddyPending) return
+        buddyPending = true
+        main.postDelayed({
+            buddyPending = false
+            val a = PetAccessibility.instance
+            if (a != null) a.refresh()
+            else if (Settings.canDrawOverlays(this)) PetService.send(this, PetService.ACTION_BUDDY)
+        }, 150)
+    }
+
     /** Sade sürümde erişilebilirlik hizmeti yoktur. */
     private fun hasA11y() = runCatching {
         packageManager.getServiceInfo(ComponentName(this, PetAccessibility::class.java), 0); true
@@ -275,17 +309,6 @@ class MainActivity : Activity() {
             content.addView(text("1) \"Erişilebilirlik iznini aç\" → Yüklü uygulamalar → Ekran Dostu → aç.\n2) Gri ve kilitli görünüyorsa: \"Uygulama bilgileri\"ne gir, sağ üstteki ⋮ menüsünden \"Kısıtlanmış ayarlara izin ver\" de, sonra 1. adımı tekrarla.\nEkran Dostu bu izinle yalnızca çizim yapar, ekrandaki hiçbir şeyi okumaz.", 13f, soft).apply {
                 setPadding(dp(4), dp(6), dp(4), 0); setLineSpacing(0f, 1.15f)
             })
-        }
-        content.addView(switch("Pilin üstünde karakter otursun", Prefs.batteryBuddy(this)) { v ->
-            Prefs.setBatteryBuddy(this, v); PetAccessibility.instance?.refresh()
-        })
-        if (Prefs.batteryBuddy(this)) {
-            content.addView(button("Pil karakterini seç", filled = false) { chooseBatteryChar() })
-            content.gap(4)
-            content.addView(slider("Konum (sağdan)", 0, 300, Prefs.batteryX(this)) { Prefs.setBatteryX(this, it); PetAccessibility.instance?.refresh() })
-            content.addView(slider("Yükseklik", -20, 40, Prefs.batteryY(this)) { Prefs.setBatteryY(this, it); PetAccessibility.instance?.refresh() })
-            content.addView(slider("Boyut", 100, 400, Prefs.batterySize(this)) { Prefs.setBatterySize(this, it); PetAccessibility.instance?.refresh() })
-            content.addView(text("Şarj olurken sevinçle zıplar, pil %15'in altına düşünce yatar, gerisinde oturur.", 13f, soft).apply { setPadding(dp(4), 0, dp(4), dp(6)) })
         }
         content.addView(switch("Ekrandaki karakterler kilit ekranında da gezsin", Prefs.a11yPets(this)) { v ->
             Prefs.setA11yPets(this, v); refreshService()
@@ -318,7 +341,7 @@ class MainActivity : Activity() {
             .setTitle("Pilin üstünde kim otursun?")
             .setItems(chars.map { it.name }.toTypedArray()) { _, i ->
                 Prefs.setBatteryChar(this, chars[i].id)
-                PetAccessibility.instance?.refresh()
+                updateBuddy()
                 Toast.makeText(this, "${chars[i].name} pilin üstüne oturdu", Toast.LENGTH_SHORT).show()
             }
             .show()

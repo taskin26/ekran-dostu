@@ -27,15 +27,20 @@ class PetService : Service(), PetHost {
         const val ACTION_ADD = "ekle"
         const val ACTION_CLEAR = "temizle"
         const val ACTION_REFRESH = "yenile"
+        const val ACTION_BUDDY = "pil"
         const val EXTRA_CHAR = "karakter"
         const val MAX_PETS = 12
         private const val CHANNEL = "ekran"
         private const val TICK_MS = 40L
 
+        /** Erişilebilirlik kapalıyken pil karakteri bu serviste yaşar. */
+        fun buddyWanted(ctx: Context) = Prefs.batteryBuddy(ctx) && !PetAccessibility.isOn() &&
+            android.provider.Settings.canDrawOverlays(ctx)
+
         fun send(ctx: Context, action: String, charId: String? = null) {
             val i = Intent(ctx, PetService::class.java).setAction(action)
             if (charId != null) i.putExtra(EXTRA_CHAR, charId)
-            if (action == ACTION_CLEAR && Prefs.active(ctx).isEmpty()) {
+            if (action == ACTION_CLEAR && Prefs.active(ctx).isEmpty() && !buddyWanted(ctx)) {
                 ctx.stopService(Intent(ctx, PetService::class.java))
                 return
             }
@@ -48,6 +53,7 @@ class PetService : Service(), PetHost {
     private val pets = mutableListOf<Pet>()
     private val cache = HashMap<String, Frames>()
     private var running = false
+    private var buddy: BatteryBuddy? = null
     private var ticks = 0
 
     override var area = Area(1080, 0, 2000)
@@ -70,8 +76,8 @@ class PetService : Service(), PetHost {
     private val screen = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
             when (i.action) {
-                Intent.ACTION_SCREEN_OFF -> stopLoop()
-                Intent.ACTION_SCREEN_ON -> startLoop()
+                Intent.ACTION_SCREEN_OFF -> { stopLoop(); buddy?.pause(true) }
+                Intent.ACTION_SCREEN_ON -> { startLoop(); buddy?.pause(false) }
             }
         }
     }
@@ -98,7 +104,14 @@ class PetService : Service(), PetHost {
                 if (id != null && pets.size < MAX_PETS) addPet(id)
                 saveActive()
             }
-            ACTION_CLEAR -> { clearAll(); stopSelf(); return START_NOT_STICKY }
+            ACTION_CLEAR -> {
+                clearAll()
+                syncBuddy()
+                if (buddy == null) { stopSelf(); return START_NOT_STICKY }
+                updateNotification()
+                return START_STICKY
+            }
+            ACTION_BUDDY -> if (pets.isEmpty()) restore()
             ACTION_REFRESH -> {
                 readSettings()
                 if (pets.isEmpty()) restore() else rebuild()
@@ -106,13 +119,15 @@ class PetService : Service(), PetHost {
             // Sistem servisi yeniden başlattıysa eski karakterleri geri getir
             else -> if (pets.isEmpty()) restore()
         }
-        if (pets.isEmpty()) { stopSelf(); return START_NOT_STICKY }
+        syncBuddy()
+        if (pets.isEmpty() && buddy == null) { stopSelf(); return START_NOT_STICKY }
         updateNotification()
         startLoop()
         return START_STICKY
     }
 
     override fun onDestroy() {
+        buddy?.stop(); buddy = null
         stopLoop()
         for (p in pets) p.remove()
         pets.clear()
@@ -146,6 +161,17 @@ class PetService : Service(), PetHost {
             if (ok) return
         }
         runCatching { pets += Pet(this, wm, id, f, this) }
+    }
+
+    private fun syncBuddy() {
+        if (buddyWanted(this)) {
+            val b = buddy ?: BatteryBuddy(this, wm, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, onBar = false).also {
+                buddy = it; it.start()
+            }
+            b.refresh()
+        } else {
+            buddy?.stop(); buddy = null
+        }
     }
 
     private fun restore() {
@@ -208,7 +234,11 @@ class PetService : Service(), PetHost {
         val clear = PendingIntent.getService(
             this, 1, Intent(this, PetService::class.java).setAction(ACTION_CLEAR), PendingIntent.FLAG_IMMUTABLE
         )
-        val text = if (pets.isEmpty()) "Hazırlanıyor" else "Ekranda ${pets.size} karakter geziyor"
+        val text = when {
+            pets.isNotEmpty() -> "Ekranda ${pets.size} karakter geziyor"
+            buddy != null -> "Pil karakteri yerinde"
+            else -> "Hazırlanıyor"
+        }
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_pati)
             .setContentTitle("Ekran Dostu")
