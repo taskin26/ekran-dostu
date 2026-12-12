@@ -38,7 +38,7 @@ class Frames(
 }
 
 object Characters {
-    private val BUILT_IN = listOf("pamuk", "tarcin", "duman")
+    private val BUILT_IN = listOf("pamuk", "tarcin", "duman", "karabas", "ponpon", "boncuk", "pofuduk", "kizil")
     private val SHIME = Regex("(?i)(?:^|/)shime(\\d+)\\.png$")
     private const val MAX_FRAME = 46
     private const val MAX_BYTES = 4 * 1024 * 1024

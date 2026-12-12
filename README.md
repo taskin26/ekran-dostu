@@ -11,7 +11,7 @@ imzalanır, yeni sürüm eskisinin üstüne kurulur.
 
 ## Karakterler
 
-- Yerleşik: Pamuk, Tarçın, Duman (`karakter-cizimi.py` ile çizildi).
+- Yerleşik: Pamuk, Tarçın, Duman, Karabaş, Ponpon, Boncuk, Pofuduk, Kızıl (`karakter-cizimi.py` ile çizildi).
 - Uygulamadaki "Karakter ekle" ile Shimeji biçimindeki `.zip` paketleri ya da `shime1.png`, `shime2.png`… resimleri eklenebilir.
 
 Kare numaraları (Shimeji düzeni, resimler sola bakar):

@@ -9,6 +9,11 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else "out"
 PALETS = {
     "pamuk":  dict(fur=(0.98, 0.97, 0.95), belly=(1, 1, 1), line=(0.30, 0.22, 0.20), ear=(0.98, 0.70, 0.75), collar=(0.25, 0.55, 0.95), cheek=(1, 0.62, 0.68)),
     "tarcin": dict(fur=(0.98, 0.62, 0.25), belly=(1, 0.90, 0.75), line=(0.35, 0.18, 0.08), ear=(1, 0.75, 0.65), collar=(0.20, 0.70, 0.40), cheek=(1, 0.50, 0.45)),
+    "karabas": dict(kind="dog", fur=(0.93, 0.85, 0.72), belly=(1, 0.97, 0.90), line=(0.30, 0.20, 0.12), ear=(0.45, 0.30, 0.20), collar=(0.90, 0.25, 0.25), cheek=(1, 0.55, 0.55), spot=(0.55, 0.38, 0.25)),
+    "ponpon": dict(kind="rabbit", fur=(1.0, 0.94, 0.96), belly=(1, 1, 1), line=(0.35, 0.22, 0.28), ear=(1, 0.70, 0.80), collar=(0.60, 0.40, 0.90), cheek=(1, 0.55, 0.68)),
+    "boncuk": dict(kind="bear", fur=(0.72, 0.50, 0.32), belly=(0.95, 0.82, 0.65), line=(0.28, 0.16, 0.08), ear=(0.95, 0.80, 0.65), collar=(0.95, 0.70, 0.20), cheek=(1, 0.50, 0.45)),
+    "pofuduk": dict(kind="panda", fur=(1, 1, 1), belly=(1, 1, 1), line=(0.15, 0.15, 0.18), ear=(0.15, 0.15, 0.18), collar=(0.35, 0.75, 0.45), cheek=(1, 0.60, 0.68), limb=(0.18, 0.18, 0.22)),
+    "kizil": dict(kind="fox", fur=(0.95, 0.48, 0.18), belly=(1, 0.97, 0.92), line=(0.32, 0.14, 0.05), ear=(0.25, 0.15, 0.10), collar=(0.25, 0.55, 0.95), cheek=(1, 0.50, 0.45)),
     "duman":  dict(fur=(0.62, 0.66, 0.72), belly=(0.88, 0.90, 0.93), line=(0.18, 0.20, 0.26), ear=(0.95, 0.70, 0.78), collar=(0.92, 0.25, 0.30), cheek=(1, 0.60, 0.68)),
 }
 
@@ -18,7 +23,7 @@ def limb(c, p, a, b, w):
     c.move_to(*a); c.line_to(*b)
     c.set_source_rgb(*p["line"]); c.set_line_width(w + 5); c.stroke()
     c.move_to(*a); c.line_to(*b)
-    c.set_source_rgb(*p["fur"]); c.set_line_width(w); c.stroke()
+    c.set_source_rgb(*p.get("limb", p["fur"])); c.set_line_width(w); c.stroke()
 
 
 def ellipse(c, cx, cy, rx, ry, rot=0.0):
@@ -33,21 +38,48 @@ def fill_stroke(c, p, fill, lw=2.6):
 
 def head(c, p, hx, hy, eyes="open", mouth="smile", tilt=0.0):
     c.save(); c.translate(hx, hy); c.rotate(tilt)
-    # kulaklar
-    for sx, lean in ((-1, -0.15), (1, 0.1)):
-        bx = sx * 17
-        c.move_to(bx - 11, -14); c.line_to(bx + sx * 4 + lean * 20, -36); c.line_to(bx + 11, -16); c.close_path()
-        fill_stroke(c, p, p["fur"])
-        c.move_to(bx - 5, -17); c.line_to(bx + sx * 3 + lean * 15, -29); c.line_to(bx + 6, -18); c.close_path()
-        c.set_source_rgb(*p["ear"]); c.fill()
+    kind = p.get("kind", "cat")
+    if kind in ("cat", "fox"):
+        for sx, lean in ((-1, -0.15), (1, 0.1)):
+            bx = sx * 17
+            h = 40 if kind == "fox" else 36
+            c.move_to(bx - 11, -14); c.line_to(bx + sx * 4 + lean * 20, -h); c.line_to(bx + 11, -16); c.close_path()
+            fill_stroke(c, p, p["fur"])
+            c.move_to(bx - 5, -17); c.line_to(bx + sx * 3 + lean * 15, -h + 7); c.line_to(bx + 6, -18); c.close_path()
+            c.set_source_rgb(*p["ear"]); c.fill()
+    elif kind in ("bear", "panda"):
+        for sx in (-1, 1):
+            ellipse(c, sx * 21, -19, 9, 9); fill_stroke(c, p, p["ear"] if kind == "panda" else p["fur"])
+            if kind == "bear":
+                ellipse(c, sx * 21, -19, 4.5, 4.5); c.set_source_rgb(*p["ear"]); c.fill()
+    elif kind == "rabbit":
+        for sx, rot in ((-1, -0.18), (1, 0.12)):
+            ellipse(c, sx * 11, -34, 8, 22, rot); fill_stroke(c, p, p["fur"])
+            ellipse(c, sx * 11, -32, 3.8, 15, rot); c.set_source_rgb(*p["ear"]); c.fill()
     ellipse(c, 0, 0, 31, 25)
     fill_stroke(c, p, p["fur"])
+    if kind == "dog":
+        ellipse(c, 10, -6, 10, 9); c.set_source_rgb(*p["spot"]); c.fill()
+        for sx, rot in ((-1, 0.35), (1, -0.35)):
+            ellipse(c, sx * 28, -2, 8, 15, rot); fill_stroke(c, p, p["ear"])
+    if kind == "panda":
+        for ex in (-16, 6):
+            ellipse(c, ex, 2, 7, 8.5, 0.35 if ex < 0 else -0.35); c.set_source_rgb(*p["ear"]); c.fill()
+    if kind == "fox":
+        c.move_to(-31, 2); c.curve_to(-20, 22, 10, 22, 22, 6); c.curve_to(10, 14, -18, 14, -31, 2); c.close_path()
+        c.set_source_rgb(*p["belly"]); c.fill()
+    if kind in ("bear", "dog"):
+        ellipse(c, -5, 10, 9, 6.5); c.set_source_rgb(*p["belly"]); c.fill()
     # yüz sola dönük: göz ve ağız sola kayık
     ex1, ex2, ey = -16, 6, 1
     c.set_source_rgb(*p["line"])
     if eyes == "open":
         for ex in (ex1, ex2):
-            ellipse(c, ex, ey, 4.2, 5.6); c.set_source_rgb(*p["line"]); c.fill()
+            if kind == "panda":
+                ellipse(c, ex, ey, 4.4, 5.8); c.set_source_rgb(1, 1, 1); c.fill()
+                ellipse(c, ex, ey, 3.0, 4.2); c.set_source_rgb(0.05, 0.05, 0.08); c.fill()
+            else:
+                ellipse(c, ex, ey, 4.2, 5.6); c.set_source_rgb(*p["line"]); c.fill()
             ellipse(c, ex - 1.3, ey - 2.2, 1.6, 1.8); c.set_source_rgb(1, 1, 1); c.fill()
     elif eyes == "wide":
         for ex in (ex1, ex2):
@@ -85,6 +117,8 @@ def head(c, p, hx, hy, eyes="open", mouth="smile", tilt=0.0):
     else:
         c.move_to(mx - 3, my + 4); c.line_to(mx + 3, my + 4); c.stroke()
     # bıyıklar
+    if kind in ("bear", "panda", "dog"):
+        c.restore(); return
     c.set_line_width(1.1); c.set_source_rgba(*p["line"], 0.6)
     for dy in (-1, 2):
         c.move_to(-26, my + dy); c.line_to(-36, my + dy * 1.6); c.stroke()
@@ -93,6 +127,21 @@ def head(c, p, hx, hy, eyes="open", mouth="smile", tilt=0.0):
 
 
 def tail(c, p, pts):
+    kind = p.get("kind", "cat")
+    if kind in ("bear", "panda", "rabbit"):
+        x, y = pts[0]
+        r = 8 if kind == "rabbit" else 6
+        ellipse(c, x + 4, y - 4, r, r); fill_stroke(c, p, p["belly"] if kind == "rabbit" else p.get("limb", p["fur"]))
+        return
+    if kind == "fox":
+        c.save()
+        c.move_to(*pts[0]); c.curve_to(*pts[1], *pts[2], *pts[3])
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.set_source_rgb(*p["line"]); c.set_line_width(19); c.stroke_preserve()
+        c.set_source_rgb(*p["fur"]); c.set_line_width(14); c.stroke()
+        ellipse(c, pts[3][0], pts[3][1], 7, 7); c.set_source_rgb(*p["belly"]); c.fill()
+        c.restore()
+        return
     c.set_line_cap(cairo.LINE_CAP_ROUND)
     for w, col in ((11, p["line"]), (6.5, p["fur"])):
         c.move_to(*pts[0]); c.curve_to(*pts[1], *pts[2], *pts[3])
