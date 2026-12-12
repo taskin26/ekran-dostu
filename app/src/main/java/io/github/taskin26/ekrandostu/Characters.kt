@@ -22,6 +22,8 @@ class Frames(
     val image: Boolean = false,
     /** Yürüyüş yalnızca 2. ve 3. karelerden oluşur (1. kare duruş pozudur). */
     val twoStep: Boolean = false,
+    /** Karelerin üstüne hafif kod hareketi (sallanma, nefes, tırmanırken kıpırdanma). */
+    val lively: Boolean = false,
 ) {
     fun has(vararg n: Int) = n.all { bitmaps.containsKey(it) }
     fun get(n: Int): Bitmap = bitmaps[n] ?: bitmaps.getValue(1)
@@ -99,7 +101,8 @@ object Characters {
         }
         if (1 !in bitmaps) return null
         val twoStep = id.startsWith("c:") && File(customDir(ctx), id.substringAfter(':') + "/adim.txt").exists()
-        return Frames(bitmaps, boxes, w, h, image = id.startsWith("c:r"), twoStep = twoStep)
+        val lively = id.startsWith("c:") && File(customDir(ctx), id.substringAfter(':') + "/canli.txt").exists()
+        return Frames(bitmaps, boxes, w, h, image = id.startsWith("c:r"), twoStep = twoStep, lively = lively)
     }
 
     private fun visibleBox(b: Bitmap): Rect {
@@ -135,6 +138,7 @@ object Characters {
         val groups = LinkedHashMap<String, HashMap<Int, ByteArray>>()
         val groupNames = HashMap<String, String>()
         val twoStepPacks = HashSet<String>()
+        val livelyPacks = HashSet<String>()
         val singleImage = HashSet<String>()   // tek resimden üretilmiş paketler (tek.txt): hareket kodla canlandırılır
         val loose = HashMap<Int, ByteArray>()
         for (uri in uris) {
@@ -153,6 +157,10 @@ object Characters {
                         val e = zip.nextEntry ?: break
                         if (e.isDirectory) continue
                         val path = e.name.replace('\\', '/')
+                        if (path.substringAfterLast('/').equals("canli.txt", true)) {
+                            livelyPacks += "$uri|" + path.substringBeforeLast('/', "")
+                            continue
+                        }
                         if (path.substringAfterLast('/').equals("adim.txt", true)) {
                             twoStepPacks += "$uri|" + path.substringBeforeLast('/', "")
                             continue
@@ -188,6 +196,7 @@ object Characters {
             for ((n, bytes) in frames) if (isPng(bytes)) File(dir, "shime$n.png").writeBytes(bytes)
             File(dir, "name.txt").writeText(groupNames[key] ?: "Karakter")
             if (key in twoStepPacks) File(dir, "adim.txt").writeText("2,3")
+            if (key in livelyPacks) File(dir, "canli.txt").writeText("1")
             added++
         }
         return added

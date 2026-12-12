@@ -298,6 +298,7 @@ class Pet(ctx: Context, private val wm: WindowManager, val charId: String, priva
             imageMotion(flip)
         } else {
             show(n, flip)
+            if (f.lively) imageMotion(flip, mild = true)
         }
     }
 
@@ -313,7 +314,7 @@ class Pet(ctx: Context, private val wm: WindowManager, val charId: String, priva
         else -> 1
     }
 
-    private fun imageMotion(flip: Boolean) {
+    private fun imageMotion(flip: Boolean, mild: Boolean = false) {
         val ph = t.toFloat()
         var rot = 0f
         var sx = 1f
@@ -322,10 +323,11 @@ class Pet(ctx: Context, private val wm: WindowManager, val charId: String, priva
         var top = false
         when (s) {
             S.WALK -> {
-                val w = sin(ph * 0.45f)
-                rot = w * 8f
-                ty = -abs(w) * f.h * 0.05f
-                sy = 1f + abs(w) * 0.03f
+                // kareler adımları gösteriyorsa yalnızca hafif yaylanma
+                val w = sin(ph * (if (mild) 0.45f else 0.45f))
+                rot = w * (if (mild) 2.5f else 8f)
+                ty = -abs(w) * f.h * (if (mild) 0.025f else 0.05f)
+                sy = 1f + abs(w) * (if (mild) 0.015f else 0.03f)
             }
             S.STAND -> {
                 val b = sin(ph * 0.18f)
