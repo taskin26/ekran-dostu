@@ -131,6 +131,7 @@ object Characters {
     fun import(ctx: Context, uris: List<Uri>): Int {
         val groups = LinkedHashMap<String, HashMap<Int, ByteArray>>()
         val groupNames = HashMap<String, String>()
+        val singleImage = HashSet<String>()   // tek resimden üretilmiş paketler (tek.txt): hareket kodla canlandırılır
         val loose = HashMap<Int, ByteArray>()
         for (uri in uris) {
             val fileName = displayName(ctx, uri)
@@ -148,6 +149,10 @@ object Characters {
                         val e = zip.nextEntry ?: break
                         if (e.isDirectory) continue
                         val path = e.name.replace('\\', '/')
+                        if (path.substringAfterLast('/').equals("tek.txt", true)) {
+                            singleImage += "$uri|" + path.substringBeforeLast('/', "")
+                            continue
+                        }
                         val mm = SHIME.find(path) ?: continue
                         val n = mm.groupValues[1].toInt()
                         if (n !in 1..MAX_FRAME) continue
@@ -169,7 +174,8 @@ object Characters {
         for ((key, frames) in groups) {
             if (1 !in frames) continue
             if (!isPng(frames.getValue(1))) continue
-            val dir = File(customDir(ctx), "k" + System.currentTimeMillis() + "_" + added)
+            val prefix = if (key in singleImage) "r" else "k"
+            val dir = File(customDir(ctx), prefix + System.currentTimeMillis() + "_" + added)
             dir.mkdirs()
             for ((n, bytes) in frames) if (isPng(bytes)) File(dir, "shime$n.png").writeBytes(bytes)
             File(dir, "name.txt").writeText(groupNames[key] ?: "Karakter")
