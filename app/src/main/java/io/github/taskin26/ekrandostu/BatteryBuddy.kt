@@ -52,6 +52,7 @@ class BatteryBuddy(private val ctx: Context, private val wm: WindowManager, priv
 
     private val battery = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
+            if (i.action != Intent.ACTION_BATTERY_CHANGED) { pollBattery(); return }
             val l = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
             val s = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
             if (l >= 0 && s > 0) level = l * 100 / s
@@ -71,7 +72,14 @@ class BatteryBuddy(private val ctx: Context, private val wm: WindowManager, priv
     fun start() {
         if (running) return
         running = true
-        runCatching { ctx.registerReceiver(battery, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) }
+        runCatching {
+            ctx.registerReceiver(battery, IntentFilter().apply {
+                addAction(Intent.ACTION_BATTERY_CHANGED)
+                addAction(Intent.ACTION_POWER_CONNECTED)
+                addAction(Intent.ACTION_POWER_DISCONNECTED)
+            })
+        }
+        pollBattery()
         refresh()
         handler.post(loop)
     }
@@ -240,9 +248,22 @@ class BatteryBuddy(private val ctx: Context, private val wm: WindowManager, priv
         v.invalidate()
     }
 
+    /** Bildirim gecikse de doğru kalsın diye pil durumunu doğrudan sorar. */
+    private fun pollBattery() {
+        runCatching {
+            val bm = ctx.getSystemService(BatteryManager::class.java) ?: return
+            val cap = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+            if (cap in 0..100) level = cap
+            val sticky = ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            val plugged = sticky?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0
+            charging = plugged != 0 || bm.isCharging
+        }
+    }
+
     private fun animate() {
         val v = view ?: return
         val f = frames ?: return
+        if (tick % 10 == 0) pollBattery()     // ~2 saniyede bir
         tick++
         val n = if (onBar) when {
             charging && level >= 100 -> if ((tick / 3) % 2 == 0) 22 else 19
