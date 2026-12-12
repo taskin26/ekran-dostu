@@ -4,7 +4,14 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.PixelFormat
+import android.graphics.PorterDuff
+import android.graphics.RectF
+import android.graphics.Typeface
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Handler
@@ -31,6 +38,12 @@ class BatteryBuddy(private val ctx: Context, private val wm: WindowManager, priv
     private var charging = false
     private var tick = 0
     private var running = false
+    private var badgeW = 0            // yüzde etiketinin genişliği (0: etiket yok)
+    private var out: Bitmap? = null   // karakter + etiket birleşik görüntü
+    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.WHITE; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER
+    }
+    private val pill = Paint(Paint.ANTI_ALIAS_FLAG)
 
     private val battery = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
@@ -85,14 +98,18 @@ class BatteryBuddy(private val ctx: Context, private val wm: WindowManager, priv
             ?: Prefs.active(ctx).firstOrNull() ?: "b:pamuk"
         val sb = statusBarHeight()
         val size = (sb * Prefs.batterySize(ctx) / 100f).toInt().coerceAtLeast(16)
-        val k = "$id@$size"
+        val label = Prefs.batteryLabel(ctx)
+        val k = "$id@$size@$label"
         if (k != key || view == null) {
             removeView()
             val f = Characters.load(ctx, id, size) ?: return
             frames = f; key = k
+            text.textSize = sb * 0.62f
+            badgeW = if (label) (text.measureText("%100⚡") + sb * 0.9f).toInt() else 0
+            out = Bitmap.createBitmap(f.w + badgeW, f.h, Bitmap.Config.ARGB_8888)
             val v = ImageView(ctx).apply { scaleType = ImageView.ScaleType.FIT_XY }
             val p = WindowManager.LayoutParams(
-                f.w, f.h, type,
+                f.w + badgeW, f.h, type,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                     WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
                     WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
@@ -106,10 +123,12 @@ class BatteryBuddy(private val ctx: Context, private val wm: WindowManager, priv
             }
             view = v; lp = p
             place()
-            v.setImageBitmap(f.get(if (onBar) 11 else 23))
+            v.alpha = Prefs.batteryAlpha(ctx) / 100f
+            compose(if (onBar) 11 else 23)
             if (runCatching { wm.addView(v, p) }.isFailure) { view = null; lp = null; key = "" }
         } else {
             place()
+            view?.alpha = Prefs.batteryAlpha(ctx) / 100f
             runCatching { wm.updateViewLayout(view, lp) }
         }
     }
@@ -148,15 +167,45 @@ class BatteryBuddy(private val ctx: Context, private val wm: WindowManager, priv
             (tick % 50) in 40..47 -> intArrayOf(24, 23, 25, 23)[(tick / 2) % 4]
             else -> 23
         }
-        v.setImageBitmap(f.get(n))
+        compose(n)
         if (onBar) {
-            v.pivotX = f.w / 2f; v.pivotY = f.h.toFloat()
+            v.pivotX = badgeW + f.w / 2f; v.pivotY = f.h.toFloat()
             v.rotation = 0f
             v.scaleY = 1f + (if (n == 11) 0.02f * sin(tick * 0.5f) else 0f)
         } else {
             // tepeden asılı: hafif sarkaç
-            v.pivotX = f.w / 2f; v.pivotY = f.ceilTop.toFloat()
-            v.rotation = if (level <= 15) 0f else sin(tick * 0.25f) * (if (charging) 8f else 3f)
+            v.pivotX = badgeW + f.w / 2f; v.pivotY = f.ceilTop.toFloat()
+            // etiket varken pencere dönmesin (yazı eğilmesin); sallanma yalnız etiketsizken
+            v.rotation = if (badgeW > 0 || level <= 15) 0f else sin(tick * 0.25f) * (if (charging) 8f else 3f)
         }
+    }
+
+    /** Kareyi ve pil yüzdesi etiketini tek görüntüde birleştirir. */
+    private fun compose(n: Int) {
+        val v = view ?: return
+        val f = frames ?: return
+        val b = out ?: return
+        val c = Canvas(b)
+        c.drawColor(0, PorterDuff.Mode.CLEAR)
+        c.drawBitmap(f.get(n), badgeW.toFloat(), 0f, null)
+        if (badgeW > 0) {
+            val p = lp
+            val sb = statusBarHeight()
+            // etiketi durum çubuğu hizasına (oturma) ya da hemen altına (sarkma) yerleştir
+            val h = sb * 0.82f
+            val cy = if (onBar) (sb / 2f - (p?.y ?: 0)) else (f.ceilTop + h * 0.8f)
+            val top = cy.coerceIn(h / 2, f.h - h / 2) - h / 2
+            val r = RectF(2f, top, badgeW - 4f, top + h)
+            pill.color = when {
+                charging -> Color.rgb(46, 160, 90)
+                level <= 15 -> Color.rgb(220, 60, 60)
+                else -> Color.argb(215, 40, 40, 48)
+            }
+            c.drawRoundRect(r, h / 2, h / 2, pill)
+            val label = "%" + level + if (charging) "⚡" else ""
+            c.drawText(label, r.centerX(), r.centerY() - (text.descent() + text.ascent()) / 2, text)
+        }
+        v.setImageBitmap(b)
+        v.invalidate()
     }
 }

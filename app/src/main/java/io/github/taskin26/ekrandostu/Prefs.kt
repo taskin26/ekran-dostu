@@ -27,6 +27,10 @@ object Prefs {
     fun setBatteryX(c: Context, v: Int) = p(c).edit().putInt("pil_x", v).apply()
     fun batteryY(c: Context) = p(c).getInt("pil_y", 0)
     fun setBatteryY(c: Context, v: Int) = p(c).edit().putInt("pil_y", v).apply()
+    fun batteryLabel(c: Context) = p(c).getBoolean("pil_yazi", true)
+    fun setBatteryLabel(c: Context, v: Boolean) = p(c).edit().putBoolean("pil_yazi", v).apply()
+    fun batteryAlpha(c: Context) = p(c).getInt("pil_saydam", 100)
+    fun setBatteryAlpha(c: Context, v: Int) = p(c).edit().putInt("pil_saydam", v).apply()
     fun a11yPets(c: Context) = p(c).getBoolean("erisim_kilit", true)
     fun setA11yPets(c: Context, v: Boolean) = p(c).edit().putBoolean("erisim_kilit", v).apply()
 
