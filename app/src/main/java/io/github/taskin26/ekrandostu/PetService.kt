@@ -30,6 +30,7 @@ class PetService : Service(), PetHost {
         const val ACTION_BUDDY = "pil"
         const val EXTRA_CHAR = "karakter"
         const val MAX_PETS = 12
+        const val NOTE_A11Y = 2
         private const val CHANNEL = "ekran"
         private const val TICK_MS = 40L
 
@@ -163,7 +164,29 @@ class PetService : Service(), PetHost {
         runCatching { pets += Pet(this, wm, id, f, this) }
     }
 
+    /** Erişilebilirlik daha önce açıktı ama şimdi kapalıysa (Xiaomi kapatmış olabilir) haber ver. */
+    private fun checkA11yLost() {
+        if (PetAccessibility.isOn() || !Prefs.a11yWasOn(this)) return
+        val hasService = runCatching {
+            packageManager.getServiceInfo(android.content.ComponentName(this, PetAccessibility::class.java), 0); true
+        }.getOrDefault(false)
+        if (!hasService) return
+        val open = PendingIntent.getActivity(
+            this, 3, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
+        val n = Notification.Builder(this, CHANNEL)
+            .setSmallIcon(R.drawable.ic_pati)
+            .setContentTitle("Erişilebilirlik izni kapandı")
+            .setContentText("Pil karakteri ve kilit ekranı için tekrar açmak üzere dokun.")
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .build()
+        runCatching { getSystemService(NotificationManager::class.java).notify(NOTE_A11Y, n) }
+    }
+
     private fun syncBuddy() {
+        checkA11yLost()
         if (buddyWanted(this)) {
             val b = buddy ?: BatteryBuddy(this, wm, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, onBar = false).also {
                 buddy = it; it.start()

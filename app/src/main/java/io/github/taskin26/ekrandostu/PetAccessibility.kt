@@ -28,6 +28,8 @@ class PetAccessibility : AccessibilityService() {
         super.onServiceConnected()
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
         instance = this
+        Prefs.setA11yWasOn(this, true)
+        runCatching { getSystemService(android.app.NotificationManager::class.java).cancel(PetService.NOTE_A11Y) }
         buddy = BatteryBuddy(this, wm, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, onBar = true).also { it.start() }
         // ekrandaki karakterler bu katmana geçsin
         if (Prefs.active(this).isNotEmpty() || Prefs.batteryBuddy(this)) runCatching { PetService.send(this, PetService.ACTION_REFRESH) }

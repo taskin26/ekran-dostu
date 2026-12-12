@@ -39,6 +39,8 @@ object Prefs {
     fun setBadgeSize(c: Context, v: Int) = p(c).edit().putInt("etiket_boyut", v).apply()
     fun batteryStand(c: Context) = p(c).getBoolean("pil_kalk", true)
     fun setBatteryStand(c: Context, v: Boolean) = p(c).edit().putBoolean("pil_kalk", v).apply()
+    fun a11yWasOn(c: Context) = p(c).getBoolean("erisim_vardi", false)
+    fun setA11yWasOn(c: Context, v: Boolean) = p(c).edit().putBoolean("erisim_vardi", v).apply()
     fun a11yPets(c: Context) = p(c).getBoolean("erisim_kilit", true)
     fun setA11yPets(c: Context, v: Boolean) = p(c).edit().putBoolean("erisim_kilit", v).apply()
 

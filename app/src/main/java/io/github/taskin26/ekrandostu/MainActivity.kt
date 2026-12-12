@@ -314,7 +314,12 @@ class MainActivity : Activity() {
         content.gap(16)
         content.addView(text("Pil ve kilit ekranı (Erişilebilirlik)", 17f, ink, true))
         val on = PetAccessibility.isOn()
-        content.addView(text(if (on) "Erişilebilirlik izni açık." else "Bu özellikler için Erişilebilirlik izni gerekiyor.", 14f, if (on) pink else soft))
+        val lost = !on && Prefs.a11yWasOn(this)
+        content.addView(text(when {
+            on -> "Erişilebilirlik izni açık."
+            lost -> "Erişilebilirlik izni kapanmış (telefon kapatmış olabilir). Aşağıdan tekrar aç; kapanmasın diye Ekran Dostu'nun pil tasarrufunu \"Kısıtlama yok\" yap."
+            else -> "Bu özellikler için Erişilebilirlik izni gerekiyor."
+        }, 14f, if (on) pink else if (lost) Color.rgb(200, 60, 60) else soft))
         if (!on) {
             content.gap(6)
             content.addView(button("Erişilebilirlik iznini aç") {

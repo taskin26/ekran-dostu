@@ -174,7 +174,8 @@ class BatteryBuddy(private val ctx: Context, private val wm: WindowManager, priv
 
     /** Yüzde etiketi: gerçek pil simgesi boyutunda, onun üstüne oturup kapatır. */
     private fun refreshBadge() {
-        if (!Prefs.batteryLabel(ctx) || view == null) { removeBadge(); return }
+        // etiket yalnızca durum çubuğunun içindeyken (erişilebilirlik) anlamlı
+        if (!onBar || !Prefs.batteryLabel(ctx) || view == null) { removeBadge(); return }
         val scale = Prefs.badgeSize(ctx) / 100f
         val h = (dp(15f) * scale).toInt().coerceAtLeast(8)
         text.textSize = h * 0.78f
