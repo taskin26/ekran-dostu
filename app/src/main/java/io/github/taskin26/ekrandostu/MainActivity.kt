@@ -62,6 +62,8 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         build()
+        // pil karakteri açıksa servisi uyandır
+        if (PetService.buddyWanted(this)) runCatching { PetService.send(this, PetService.ACTION_BUDDY) }
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
