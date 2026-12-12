@@ -39,8 +39,7 @@ class Frames(
 
 object Characters {
     private val BUILT_IN = listOf(
-        "pamuk", "tarcin", "duman", "karabas", "ponpon", "boncuk", "pofuduk", "kizil",
-        "minnos", "cadi", "kral", "kaptan", "bahar", "kis", "profesor", "ninja", "seker", "gece", "gunes", "lokum",
+        "pamuk", "tarcin", "duman", "karabas", "ponpon", "boncuk", "pofuduk", "kizil", "minnos", "cadi", "kral", "kaptan", "bahar", "kis", "profesor", "ninja", "seker", "gece", "gunes", "lokum", "superpati", "astroponpon", "korsankarabas", "buyucufare", "ascoboncuk", "djkizil", "prensespamuk", "partipanda", "aslankral", "aslan", "kaplan", "koala", "findik", "superfare", "astrokedi", "korsankaplan", "ninjapanda", "rockaslan", "kartavsan", "cicekkoala", "sporkopek", "sihirbaztilki", "prenskaplan", "dogumgunu", "dedektif", "kispanda", "ascifare", "kahramanpanda", "cici", "beyazkaplan", "djkoala", "kralicetavsan", "uzaykopek", "korsantilki",
     )
     private val SHIME = Regex("(?i)(?:^|/)shime(\\d+)\\.png$")
     private const val MAX_FRAME = 46

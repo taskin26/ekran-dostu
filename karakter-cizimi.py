@@ -15,6 +15,10 @@ PALETS = {
     "boncuk": dict(kind="bear", fur=(0.72, 0.50, 0.32), belly=(0.95, 0.82, 0.65), line=(0.28, 0.16, 0.08), ear=(0.95, 0.80, 0.65), collar=(0.95, 0.70, 0.20), cheek=(1, 0.50, 0.45)),
     "pofuduk": dict(kind="panda", fur=(1, 1, 1), belly=(1, 1, 1), line=(0.15, 0.15, 0.18), ear=(0.15, 0.15, 0.18), collar=(0.35, 0.75, 0.45), cheek=(1, 0.60, 0.68), limb=(0.18, 0.18, 0.22)),
     "kizil": dict(kind="fox", fur=(0.95, 0.48, 0.18), belly=(1, 0.97, 0.92), line=(0.32, 0.14, 0.05), ear=(0.25, 0.15, 0.10), collar=(0.25, 0.55, 0.95), cheek=(1, 0.50, 0.45)),
+    "fare":   dict(kind="mouse", fur=(0.74, 0.74, 0.80), belly=(0.96, 0.94, 0.96), line=(0.22, 0.20, 0.28), ear=(1, 0.72, 0.78), collar=(0.95, 0.40, 0.35), cheek=(1, 0.55, 0.65)),
+    "aslan":  dict(kind="lion", fur=(0.99, 0.82, 0.48), belly=(1, 0.95, 0.82), line=(0.35, 0.20, 0.08), ear=(0.95, 0.70, 0.45), mane=(0.86, 0.46, 0.16), collar=(0.25, 0.55, 0.95), cheek=(1, 0.5, 0.45)),
+    "koala":  dict(kind="koala", fur=(0.66, 0.68, 0.73), belly=(0.92, 0.92, 0.94), line=(0.20, 0.20, 0.25), ear=(0.96, 0.92, 0.94), collar=(0.95, 0.55, 0.25), cheek=(1, 0.6, 0.7)),
+    "kaplan": dict(kind="tiger", fur=(0.98, 0.60, 0.20), belly=(1, 0.95, 0.88), line=(0.30, 0.15, 0.05), ear=(1, 0.80, 0.70), stripe=(0.25, 0.12, 0.06), collar=(0.2, 0.7, 0.4), cheek=(1, 0.5, 0.45)),
     "duman":  dict(fur=(0.62, 0.66, 0.72), belly=(0.88, 0.90, 0.93), line=(0.18, 0.20, 0.26), ear=(0.95, 0.70, 0.78), collar=(0.92, 0.25, 0.30), cheek=(1, 0.60, 0.68)),
 }
 
@@ -40,6 +44,48 @@ def kostumler():
         "gece":     _v("duman", fur=(0.20, 0.22, 0.32), belly=(0.35, 0.38, 0.5), line=(0.06, 0.07, 0.12), ear=(0.9, 0.6, 0.75), eye=(0.30, 0.85, 0.90), outfit=("hoodie", purple), sleeve=purple, hat=("beanie", yellow)),
         "gunes":    _v("karabas", fur=(1.0, 0.85, 0.55), spot=(0.95, 0.65, 0.30), ear=(0.92, 0.62, 0.30), eye=(0.25, 0.55, 0.85), outfit=("tshirt", sky), sleeve=sky, pants=(0.3, 0.45, 0.75), shoe=(1, 1, 1), hat=("cap", yellow)),
         "lokum":    _v("ponpon", fur=(0.96, 0.92, 0.86), ear=(1, 0.75, 0.70), eye=(0.45, 0.30, 0.20), outfit=("overall", (0.95, 0.55, 0.45)), sleeve=(1, 1, 0.92), glasses=(0.9, 0.35, 0.5)),
+    }
+
+
+def kostumler2():
+    W = (0.93, 0.94, 0.97); G = (0.6, 0.62, 0.68); R = (0.90, 0.22, 0.25); B = (0.22, 0.42, 0.90); Y = (1.0, 0.80, 0.25)
+    P = (1.0, 0.55, 0.72); V = (0.55, 0.36, 0.85); K = (0.16, 0.15, 0.20); GR = (0.30, 0.72, 0.42); O = (1.0, 0.55, 0.20)
+    SKY = (0.45, 0.70, 0.98); BR = (0.55, 0.36, 0.22); NEON = (0.20, 0.95, 0.75); GOLD = (1.0, 0.78, 0.22)
+    return {
+        "superpati":  ("Süper Pati", _v("tarcin", eye=(0.25, 0.5, 0.95), outfit=("tshirt", B), sleeve=B, cape=R, mask=R)),
+        "astroponpon": ("Astronot Ponpon", _v("ponpon", eye=(0.85, 0.35, 0.55), outfit=("hoodie", W), sleeve=W, pants=W, shoe=G, hat=("helmet", SKY))),
+        "korsankarabas": ("Korsan Karabaş", _v("karabas", eye=(0.4, 0.25, 0.12), outfit=("tshirt", (0.2, 0.3, 0.6)), sleeve=W, pants=BR, shoe=K, hat=("pirate", K), eyepatch=True)),
+        "buyucufare": ("Büyücü Fındık", _v("fare", eye=(0.3, 0.5, 0.95), outfit=("dress", (0.2, 0.25, 0.6)), sleeve=(0.2, 0.25, 0.6), hat=("wizard", (0.2, 0.25, 0.6)))),
+        "ascoboncuk": ("Aşçı Boncuk", _v("boncuk", eye=(0.35, 0.22, 0.1), outfit=("tshirt", W), sleeve=W, pants=(0.3, 0.3, 0.35), shoe=K, hat=("chef", W))),
+        "djkizil":    ("DJ Kızıl", _v("kizil", eye=(0.2, 0.8, 0.6), outfit=("hoodie", K), sleeve=K, pants=(0.25, 0.3, 0.45), shoe=W, phones=NEON)),
+        "prensespamuk": ("Prenses Pamuk", _v("pamuk", eye=(0.55, 0.35, 0.85), outfit=("dress", P), sleeve=P, hat=("tiara", GOLD))),
+        "partipanda": ("Parti Panda", _v("pofuduk", eye=(0.3, 0.3, 0.35), outfit=("tshirt", Y), sleeve=Y, hat=("party", (0.95, 0.35, 0.6)))),
+        "aslankral": ("Aslan Kral", _v("aslan", eye=(0.75, 0.5, 0.1), outfit=("tshirt", GOLD), sleeve=GOLD, cape=R, hat=("crown", GOLD))),
+        "aslan":      ("Aslan", _v("aslan", eye=(0.75, 0.5, 0.1))),
+        "kaplan":     ("Kaplan", _v("kaplan", eye=(0.3, 0.65, 0.3))),
+        "koala":      ("Koala", _v("koala", eye=(0.35, 0.25, 0.2))),
+        "findik":     ("Fındık", _v("fare", eye=(0.35, 0.25, 0.2))),
+        "superfare":  ("Süper Fındık", _v("fare", eye=(0.25, 0.5, 0.95), outfit=("tshirt", R), sleeve=R, cape=Y, mask=B)),
+        "astrokedi":  ("Astronot Duman", _v("duman", eye=(0.95, 0.75, 0.15), outfit=("hoodie", W), sleeve=W, pants=W, shoe=(0.95, 0.45, 0.2), hat=("helmet", O))),
+        "korsankaplan": ("Korsan Kaplan", _v("kaplan", eye=(0.3, 0.65, 0.3), outfit=("tshirt", W), sleeve=R, pants=K, shoe=BR, hat=("pirate", (0.35, 0.2, 0.1)), eyepatch=True)),
+        "ninjapanda": ("Ninja Panda", _v("pofuduk", eye=(0.3, 0.3, 0.35), outfit=("hoodie", (0.2, 0.3, 0.6)), sleeve=(0.2, 0.3, 0.6), pants=K, shoe=K, mask=B)),
+        "rockaslan":  ("Rock Aslan", _v("aslan", eye=(0.75, 0.5, 0.1), outfit=("hoodie", K), sleeve=K, pants=(0.3, 0.4, 0.65), shoe=R, phones=R)),
+        "kartavsan":  ("Kar Tavşanı", _v("ponpon", fur=(0.97, 0.98, 1.0), ear=(0.75, 0.85, 1.0), eye=(0.3, 0.55, 0.95), outfit=("hoodie", SKY), sleeve=SKY, hat=("beanie", B), scarf=W)),
+        "cicekkoala": ("Çiçek Koala", _v("koala", eye=(0.35, 0.25, 0.2), outfit=("dress", P), sleeve=P, hat=("flower", (1, 0.85, 0.35)))),
+        "sporkopek":  ("Sporcu Paşa", _v("karabas", fur=(0.98, 0.92, 0.85), spot=(0.3, 0.25, 0.25), ear=(0.3, 0.25, 0.25), eye=(0.35, 0.25, 0.15), outfit=("tshirt", GR), sleeve=GR, pants=W, shoe=K, hat=("cap", GR))),
+        "sihirbaztilki": ("Sihirbaz Tilki", _v("kizil", eye=(0.55, 0.35, 0.85), outfit=("dress", V), sleeve=V, cape=(0.35, 0.2, 0.55), hat=("wizard", V))),
+        "prenskaplan": ("Prens Kaplan", _v("kaplan", eye=(0.3, 0.65, 0.3), outfit=("tshirt", B), sleeve=B, pants=W, shoe=BR, cape=B, hat=("crown", GOLD))),
+        "dogumgunu":  ("Doğum Günü", _v("pamuk", fur=(1.0, 0.93, 0.80), ear=(1, 0.7, 0.6), eye=(0.25, 0.6, 0.45), outfit=("dress", (0.45, 0.82, 0.68)), sleeve=(0.45, 0.82, 0.68), hat=("party", B))),
+        "dedektif":   ("Dedektif Karabaş", _v("karabas", eye=(0.4, 0.25, 0.12), outfit=("hoodie", BR), sleeve=BR, pants=(0.35, 0.3, 0.3), shoe=K, hat=("cap", (0.45, 0.3, 0.2)), glasses=K, scarf=(0.75, 0.6, 0.4))),
+        "kispanda":   ("Kış Panda", _v("pofuduk", eye=(0.3, 0.3, 0.35), outfit=("hoodie", SKY), sleeve=SKY, hat=("beanie", R), scarf=R)),
+        "ascifare":   ("Aşçı Fındık", _v("fare", eye=(0.35, 0.25, 0.2), outfit=("tshirt", W), sleeve=W, hat=("chef", W), scarf=R)),
+        "kahramanpanda": ("Kahraman Panda", _v("pofuduk", eye=(0.3, 0.3, 0.35), outfit=("tshirt", GR), sleeve=GR, pants=K, shoe=GR, cape=GR, mask=GR)),
+        "cici":       ("Cici Aslan", _v("aslan", fur=(1, 0.92, 0.70), mane=(1, 0.55, 0.70), eye=(0.55, 0.35, 0.85), outfit=("dress", (0.75, 0.6, 1.0)), sleeve=(0.75, 0.6, 1.0), hat=("bow", P))),
+        "beyazkaplan": ("Beyaz Kaplan", _v("kaplan", fur=(0.97, 0.97, 0.99), belly=(1, 1, 1), stripe=(0.25, 0.25, 0.3), line=(0.2, 0.2, 0.26), ear=(0.95, 0.75, 0.8), eye=(0.3, 0.6, 0.98))),
+        "djkoala":    ("DJ Koala", _v("koala", eye=(0.35, 0.25, 0.2), outfit=("hoodie", V), sleeve=V, pants=K, shoe=NEON, phones=Y)),
+        "kralicetavsan": ("Kraliçe Ponpon", _v("ponpon", eye=(0.55, 0.35, 0.85), outfit=("dress", (0.8, 0.65, 1.0)), sleeve=(0.8, 0.65, 1.0), cape=V, hat=("tiara", GOLD))),
+        "uzaykopek":  ("Uzay Köpeği", _v("karabas", eye=(0.4, 0.25, 0.12), outfit=("hoodie", W), sleeve=W, pants=W, shoe=B, hat=("helmet", B))),
+        "korsantilki": ("Korsan Kızıl", _v("kizil", eye=(0.85, 0.55, 0.1), outfit=("tshirt", W), sleeve=(0.2, 0.3, 0.6), pants=(0.2, 0.3, 0.6), shoe=K, hat=("pirate", K), eyepatch=True)),
     }
 
 
@@ -106,7 +152,7 @@ def fill_stroke(c, p, fill, lw=2.6):
 def head(c, p, hx, hy, eyes="open", mouth="smile", tilt=0.0):
     c.save(); c.translate(hx, hy); c.rotate(tilt)
     kind = p.get("kind", "cat")
-    if kind in ("cat", "fox"):
+    if kind in ("cat", "fox", "tiger"):
         for sx, lean in ((-1, -0.15), (1, 0.1)):
             bx = sx * 17
             h = 40 if kind == "fox" else 36
@@ -119,6 +165,23 @@ def head(c, p, hx, hy, eyes="open", mouth="smile", tilt=0.0):
             ellipse(c, sx * 21, -19, 9, 9); fill_stroke(c, p, p["ear"] if kind == "panda" else p["fur"])
             if kind == "bear":
                 ellipse(c, sx * 21, -19, 4.5, 4.5); c.set_source_rgb(*p["ear"]); c.fill()
+    elif kind == "mouse":
+        for sx in (-1, 1):
+            ellipse(c, sx * 24, -18, 15, 15); shaded(c, p, p["fur"], sx * 24, -18, 15)
+            ellipse(c, sx * 24, -17, 9, 9); c.set_source_rgb(*p["ear"]); c.fill()
+    elif kind == "koala":
+        for sx in (-1, 1):
+            ellipse(c, sx * 27, -10, 14, 13); shaded(c, p, p["fur"], sx * 27, -10, 14)
+            ellipse(c, sx * 27, -9, 8, 7); c.set_source_rgb(*p["ear"]); c.fill()
+    elif kind == "lion":
+        for i in range(14):
+            a = i * 2 * math.pi / 14
+            ellipse(c, 37 * math.cos(a) * 0.95, 31 * math.sin(a) * 0.95 + 1, 11, 11)
+            c.set_source_rgb(*p["mane"]); c.fill()
+        ellipse(c, 0, 1, 41, 35); c.set_source_rgb(*p["mane"]); c.fill_preserve()
+        c.set_source_rgb(*p["line"]); c.set_line_width(2.4); c.stroke()
+        for sx in (-1, 1):
+            ellipse(c, sx * 21, -20, 8, 8); fill_stroke(c, p, p["fur"])
     elif kind == "rabbit":
         for sx, rot in ((-1, -0.18), (1, 0.12)):
             ellipse(c, sx * 11, -34, 8, 22, rot); fill_stroke(c, p, p["fur"])
@@ -135,8 +198,17 @@ def head(c, p, hx, hy, eyes="open", mouth="smile", tilt=0.0):
     if kind == "fox":
         c.move_to(-31, 2); c.curve_to(-20, 22, 10, 22, 22, 6); c.curve_to(10, 14, -18, 14, -31, 2); c.close_path()
         c.set_source_rgb(*p["belly"]); c.fill()
-    if kind in ("bear", "dog"):
+    if kind in ("bear", "dog", "lion", "koala", "mouse"):
         ellipse(c, -5, 10, 9, 6.5); c.set_source_rgb(*p["belly"]); c.fill()
+    if kind == "koala":
+        ellipse(c, -5, 7, 5, 6.5); c.set_source_rgb(*mix(p["line"], (0.4, 0.4, 0.45), 0.4)); c.fill()
+    if kind == "tiger":
+        c.set_source_rgb(*p["stripe"]); c.set_line_width(3); c.set_line_cap(cairo.LINE_CAP_ROUND)
+        for x in (-8, 0, 8):
+            c.move_to(x, -24); c.line_to(x * 0.8, -15); c.stroke()
+        for sx in (-1, 1):
+            c.move_to(sx * 30, -4); c.line_to(sx * 23, -2); c.stroke()
+            c.move_to(sx * 30, 4); c.line_to(sx * 24, 4); c.stroke()
     # yüz sola dönük: göz ve ağız sola kayık
     ex1, ex2, ey = -16, 6, 1
     c.set_source_rgb(*p["line"])
@@ -197,7 +269,7 @@ def head(c, p, hx, hy, eyes="open", mouth="smile", tilt=0.0):
     else:
         c.move_to(mx - 3, my + 4); c.line_to(mx + 3, my + 4); c.stroke()
     # bıyıklar
-    if kind in ("bear", "panda", "dog"):
+    if kind in ("bear", "panda", "dog", "koala", "lion"):
         extras(c, p, ex1, ex2, ey); c.restore(); return
     c.set_line_width(1.1); c.set_source_rgba(*p["line"], 0.6)
     for dy in (-1, 2):
@@ -213,10 +285,72 @@ def extras(c, p, ex1, ex2, ey):
         for ex in (ex1, ex2):
             c.arc(ex, ey, 8, 0, 2 * math.pi); c.stroke()
         c.move_to(ex1 + 8, ey); c.line_to(ex2 - 8, ey); c.stroke()
+    if p.get("eyepatch"):
+        ellipse(c, ex2, ey, 7.5, 7); c.set_source_rgb(0.1, 0.08, 0.1); c.fill()
+        c.move_to(-30, -10); c.line_to(30, 6); c.set_line_width(2); c.stroke()
+    if p.get("mask"):
+        c.move_to(-30, -4); c.curve_to(-20, -9, 15, -9, 25, -4); c.line_to(25, 6); c.curve_to(15, 10, -20, 10, -30, 6); c.close_path()
+        shaded(c, p, p["mask"], 0, 0, 25, 2)
+        for ex in (ex1, ex2):
+            ellipse(c, ex, ey, 4.5, 3.8); c.set_source_rgb(1, 1, 1); c.fill()
+            ellipse(c, ex - 0.6, ey, 2.0, 2.2); c.set_source_rgb(0.08, 0.06, 0.1); c.fill()
+    if p.get("phones"):
+        col = p["phones"]
+        c.arc(0, -4, 33, math.pi * 1.08, math.pi * 1.92); c.set_source_rgb(*p["line"]); c.set_line_width(6); c.stroke()
+        c.arc(0, -4, 33, math.pi * 1.08, math.pi * 1.92); c.set_source_rgb(*col); c.set_line_width(3.2); c.stroke()
+        for sx in (-1, 1):
+            ellipse(c, sx * 31, 2, 6.5, 9); shaded(c, p, col, sx * 31, 2, 8, 2.2)
     hat = p.get("hat")
     if not hat:
         return
     kind, col = hat
+    if kind == "helmet":
+        ellipse(c, 0, 0, 40, 36)
+        g = cairo.RadialGradient(-14, -16, 2, 0, 0, 40)
+        g.add_color_stop_rgba(0, 1, 1, 1, 0.55); g.add_color_stop_rgba(0.5, 0.75, 0.9, 1, 0.18); g.add_color_stop_rgba(1, 0.6, 0.8, 1, 0.35)
+        c.set_source(g); c.fill_preserve(); c.set_source_rgb(*p["line"]); c.set_line_width(2.4); c.stroke()
+        ellipse(c, 0, 0, 40, 36); c.set_source_rgb(*col); c.set_line_width(1.5); c.stroke()
+        ellipse(c, -18, -18, 6, 3.5, -0.7); c.set_source_rgba(1, 1, 1, 0.85); c.fill()
+        ellipse(c, 0, -38, 3.5, 3.5); fill_stroke(c, p, (1, 0.3, 0.3), 1.8)
+        c.move_to(0, -35); c.line_to(0, -36); c.stroke()
+        return
+    if kind == "pirate":
+        c.move_to(-34, -12); c.curve_to(-20, -46, 20, -46, 34, -12); c.curve_to(14, -20, -14, -20, -34, -12); c.close_path()
+        shaded(c, p, col, 0, -26, 30)
+        c.move_to(-30, -14); c.curve_to(-14, -22, 14, -22, 30, -14); c.set_source_rgb(1, 0.82, 0.25); c.set_line_width(2.4); c.stroke()
+        ellipse(c, 0, -28, 5, 4.5); c.set_source_rgb(1, 1, 1); c.fill()
+        c.set_source_rgb(0.1, 0.08, 0.1); ellipse(c, -1.8, -28.5, 1.2, 1.2); c.fill(); ellipse(c, 1.8, -28.5, 1.2, 1.2); c.fill()
+        return
+    if kind == "chef":
+        c.rectangle(-17, -30, 34, 13); fill_stroke(c, p, (1, 1, 1), 2.2)
+        for x, y, r in ((-12, -38, 10), (0, -44, 12), (12, -38, 10)):
+            ellipse(c, x, y, r, r); shaded(c, p, (1, 1, 1), x, y, r, 2.2)
+        c.rectangle(-16, -31, 32, 6); c.set_source_rgb(1, 1, 1); c.fill()
+        return
+    if kind == "party":
+        c.move_to(-12, -20); c.line_to(6, -58); c.line_to(18, -18); c.close_path(); shaded(c, p, col, 4, -32, 22, 2.2)
+        c.set_source_rgb(1, 1, 1)
+        for y in (-30, -42):
+            ellipse(c, 4 + (y + 30) * -0.05, y, 2.6, 2.6); c.fill()
+        ellipse(c, 6, -58, 4.5, 4.5); fill_stroke(c, p, (1, 0.85, 0.3), 1.8)
+        return
+    if kind == "wizard":
+        ellipse(c, 0, -16, 36, 7); fill_stroke(c, p, mix(col, (0, 0, 0), 0.15), 2.2)
+        c.move_to(-20, -18); c.curve_to(-14, -38, 0, -56, -6, -66); c.curve_to(12, -50, 18, -32, 20, -18); c.close_path()
+        shaded(c, p, col, 0, -32, 26)
+        for x, y in ((-6, -30), (6, -42), (4, -24)):
+            c.save(); c.translate(x, y); c.move_to(0, -3.5)
+            for i in range(1, 10):
+                a = -math.pi / 2 + i * math.pi / 5; r = 3.5 if i % 2 == 0 else 1.5
+                c.line_to(r * math.cos(a), r * math.sin(a))
+            c.close_path(); c.set_source_rgb(1, 0.88, 0.35); c.fill(); c.restore()
+        return
+    if kind == "tiara":
+        c.move_to(-14, -21); c.curve_to(-8, -30, 8, -30, 14, -21); c.set_source_rgb(*p["line"]); c.set_line_width(4.5); c.stroke()
+        c.move_to(-14, -21); c.curve_to(-8, -30, 8, -30, 14, -21); c.set_source_rgb(*col); c.set_line_width(2.6); c.stroke()
+        c.move_to(0, -38); c.line_to(5, -28); c.line_to(-5, -28); c.close_path(); fill_stroke(c, p, col, 1.8)
+        ellipse(c, 0, -31, 2.4, 2.4); c.set_source_rgb(0.4, 0.75, 1); c.fill()
+        return
     if kind == "beanie":
         c.move_to(-29, -8); c.curve_to(-30, -40, 30, -40, 29, -8); c.close_path(); shaded(c, p, col, -4, -22, 28)
         c.rectangle(-31, -12, 62, 9); fill_stroke(c, p, mix(col, (1, 1, 1), 0.25), 2.2)
@@ -251,7 +385,19 @@ def extras(c, p, ex1, ex2, ey):
 
 def tail(c, p, pts):
     kind = p.get("kind", "cat")
-    if kind in ("bear", "panda", "rabbit"):
+    if kind == "mouse":
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.move_to(*pts[0]); c.curve_to(*pts[1], *pts[2], *pts[3])
+        c.set_source_rgb(*p["line"]); c.set_line_width(5); c.stroke_preserve()
+        c.set_source_rgb(*p["ear"]); c.set_line_width(2.4); c.stroke()
+        return
+    if kind == "lion":
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        for w, col in ((8, p["line"]), (4, p["fur"])):
+            c.move_to(*pts[0]); c.curve_to(*pts[1], *pts[2], *pts[3]); c.set_source_rgb(*col); c.set_line_width(w); c.stroke()
+        ellipse(c, pts[3][0], pts[3][1], 6, 6); fill_stroke(c, p, p["mane"], 2)
+        return
+    if kind in ("bear", "panda", "rabbit", "koala"):
         x, y = pts[0]
         r = 8 if kind == "rabbit" else 6
         ellipse(c, x + 4, y - 4, r, r); fill_stroke(c, p, p["belly"] if kind == "rabbit" else p.get("limb", p["fur"]))
@@ -269,6 +415,9 @@ def tail(c, p, pts):
     for w, col in ((11, p["line"]), (6.5, p["fur"])):
         c.move_to(*pts[0]); c.curve_to(*pts[1], *pts[2], *pts[3])
         c.set_source_rgb(*col); c.set_line_width(w); c.stroke()
+    if kind == "tiger":
+        c.move_to(*pts[0]); c.curve_to(*pts[1], *pts[2], *pts[3])
+        c.set_dash([3, 6]); c.set_source_rgb(*p["stripe"]); c.set_line_width(6.5); c.stroke(); c.set_dash([])
 
 
 def body(c, p, bx, by, rx=17, ry=16, rot=0.0):
@@ -334,6 +483,11 @@ def standard(c, p, *, hx=64, hy=58, bx=64, by=96, armF=((52, 90), (44, 102)), ar
              tilt=0.0, tailpts=None, brx=17, bry=16):
     if tailpts is None:
         tailpts = ((78, 102), (100, 104), (104, 84), (96, 74))
+    if p.get("cape"):
+        c.move_to(hx - 14, hy + 20); c.curve_to(hx - 22, hy + 40, bx - 30, by + 18, bx - 26, by + 26)
+        c.curve_to(bx - 8, by + 30, bx + 14, by + 30, bx + 30, by + 24)
+        c.curve_to(bx + 28, by + 10, hx + 22, hy + 36, hx + 14, hy + 20); c.close_path()
+        shaded(c, p, p["cape"], bx, by, 30)
     arm(c, p, *armB, 7.5)
     leg(c, p, *legB, 9)
     tail(c, p, tailpts)
@@ -446,9 +600,13 @@ if __name__ == "__main__":
         eyes = dict(pamuk=(0.25, 0.55, 0.95), tarcin=(0.30, 0.65, 0.30), duman=(0.95, 0.75, 0.15), karabas=(0.40, 0.25, 0.12),
                     ponpon=(0.85, 0.35, 0.55), boncuk=(0.35, 0.22, 0.10), pofuduk=(0.30, 0.30, 0.35), kizil=(0.85, 0.55, 0.10))
         k = kostumler()
+        k2 = {key: v for key, (_, v) in kostumler2().items()}
         for n in list(PALETS):
             PALETS[n] = dict(PALETS[n], bigeyes=True, eye=eyes.get(n, (0.35, 0.25, 0.15)))
+        for n in ("fare", "aslan", "koala", "kaplan"):
+            del PALETS[n]
         PALETS.update(k)
+        PALETS.update(k2)
     elif len(sys.argv) > 2 and sys.argv[2] == "kostum":
         PALETS.update(kostumler())
         for k in [k for k in list(PALETS) if k not in kostumler()]:

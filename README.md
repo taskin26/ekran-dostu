@@ -11,7 +11,7 @@ imzalanır, yeni sürüm eskisinin üstüne kurulur.
 
 ## Karakterler
 
-- Yerleşik 20 karakter (`karakter-cizimi.py` ile çizildi): kediler, köpek, tavşan, ayı, panda, tilki ve kıyafetli sürümleri.
+- Yerleşik 54 karakter (`karakter-cizimi.py` ile çizildi): kediler, köpek, tavşan, ayı, panda, tilki ve kıyafetli sürümleri.
 - Uygulamadaki "Karakter ekle" ile Shimeji biçimindeki `.zip` paketleri ya da `shime1.png`, `shime2.png`… resimleri eklenebilir.
 
 Kare numaraları (Shimeji düzeni, resimler sola bakar):
