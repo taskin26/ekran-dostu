@@ -3,6 +3,8 @@ package io.github.taskin26.ekrandostu
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.WallpaperManager
+import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -36,6 +38,7 @@ class MainActivity : Activity() {
     private lateinit var content: LinearLayout
     private val reqImport = 7
     private val reqPhoto = 8
+    private val reqBg = 9
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -160,6 +163,27 @@ class MainActivity : Activity() {
         content.addView(switch("Duvarlara tırmansın", Prefs.climb(this)) { Prefs.setClimb(this, it); refreshService() })
         content.addView(switch("Tavanda gezsin", Prefs.ceiling(this)) { Prefs.setCeiling(this, it); refreshService() })
 
+        content.gap(16)
+        content.addView(text("Kilit ekranı", 17f, ink, true))
+        content.addView(switch("Kilit ekranında da gezsinler", Prefs.lockPets(this)) { on ->
+            Prefs.setLockPets(this, on)
+            if (on && !wallpaperActive()) askWallpaper()
+            later { build() }
+        })
+        if (Prefs.lockPets(this)) {
+            if (!wallpaperActive()) {
+                content.addView(button("Kilit ekranı duvar kâğıdını uygula", filled = false) { askWallpaper() })
+                content.gap(6)
+            }
+            content.addView(button("Kilit ekranı arka plan resmini seç", filled = false) { pickBg() })
+            content.addView(text("Karakterler duvar kâğıdının üstünde, kilit ekranında gezer. Kilit açılınca normal ekran üstü karakterler devam eder. Kapatmak için bu anahtarı kapatman yeterli; istersen telefonun ayarlarından başka bir duvar kâğıdı da seçebilirsin.", 13f, soft).apply {
+                setPadding(dp(4), dp(6), dp(4), 0)
+            })
+        }
+        content.addView(text("Not: Ekran tamamen kapalıyken (siyah ekran) Android hiçbir uygulamanın görüntü göstermesine izin vermiyor.", 13f, soft).apply {
+            setPadding(dp(4), dp(6), dp(4), 0)
+        })
+
         content.gap(18)
         val n = active.size
         content.addView(text(if (n == 0) "Şu an ekranda karakter yok." else "Şu an ekranda $n karakter var.", 15f, soft))
@@ -257,6 +281,39 @@ class MainActivity : Activity() {
         startActivityForResult(i, reqImport)
     }
 
+    private fun wallpaperActive(): Boolean =
+        runCatching { WallpaperManager.getInstance(this).wallpaperInfo?.packageName == packageName }.getOrDefault(false)
+
+    private fun askWallpaper() {
+        val i = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
+            .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, ComponentName(this, LockWallpaper::class.java))
+        Toast.makeText(this, "Açılan ekranda \"Duvar kâğıdı olarak ayarla\" de; seçenek çıkarsa kilit ekranını da işaretle.", Toast.LENGTH_LONG).show()
+        runCatching { startActivity(i) }.onFailure {
+            runCatching { startActivity(Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER)) }
+        }
+    }
+
+    private fun pickBg() {
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "image/*"
+        }
+        @Suppress("DEPRECATION")
+        startActivityForResult(i, reqBg)
+    }
+
+    private fun saveBg(uri: Uri) {
+        Thread {
+            val ok = runCatching {
+                val b = ImageCharacter.load(this, uri, 2400) ?: error("resim yok")
+                java.io.FileOutputStream(java.io.File(filesDir, "duvar.jpg")).use {
+                    b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it)
+                }
+            }.isSuccess
+            main.post { Toast.makeText(this, if (ok) "Arka plan ayarlandı" else "Resim açılamadı", Toast.LENGTH_SHORT).show() }
+        }.start()
+    }
+
     private fun pickPhoto() {
         val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
@@ -324,6 +381,10 @@ class MainActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == reqBg && resultCode == RESULT_OK) {
+            data?.data?.let { saveBg(it) }
+            return
+        }
         if (requestCode == reqPhoto && resultCode == RESULT_OK) {
             data?.data?.let { fromPhoto(it) }
             return

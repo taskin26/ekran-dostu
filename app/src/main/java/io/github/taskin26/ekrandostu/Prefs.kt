@@ -14,6 +14,9 @@ object Prefs {
     fun ceiling(c: Context) = p(c).getBoolean("tavan", true)
     fun setCeiling(c: Context, v: Boolean) = p(c).edit().putBoolean("tavan", v).apply()
 
+    fun lockPets(c: Context) = p(c).getBoolean("kilit", false)
+    fun setLockPets(c: Context, v: Boolean) = p(c).edit().putBoolean("kilit", v).apply()
+
     fun active(c: Context): List<String> =
         p(c).getString("aktif", "").orEmpty().split('|').filter { it.isNotBlank() }
 
