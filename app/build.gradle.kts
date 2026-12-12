@@ -45,3 +45,8 @@ android {
         jvmTarget = "17"
     }
 }
+
+dependencies {
+    // Resimden karakter: arka planı telefonda siler (model Google Play hizmetlerinden iner)
+    implementation("com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1")
+}

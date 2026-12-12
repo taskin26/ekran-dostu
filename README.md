@@ -12,6 +12,7 @@ imzalanır, yeni sürüm eskisinin üstüne kurulur.
 ## Karakterler
 
 - Yerleşik 54 karakter (`karakter-cizimi.py` ile çizildi): kediler, köpek, tavşan, ayı, panda, tilki ve kıyafetli sürümleri.
+- "Resimden karakter yap": galeriden seçilen resmin arka planı telefonda silinir (ML Kit), resim bozulmadan eğilip döndürülerek hareket kareleri üretilir.
 - Uygulamadaki "Karakter ekle" ile Shimeji biçimindeki `.zip` paketleri ya da `shime1.png`, `shime2.png`… resimleri eklenebilir.
 
 Kare numaraları (Shimeji düzeni, resimler sola bakar):

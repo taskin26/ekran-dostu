@@ -47,6 +47,14 @@ def kostumler():
     }
 
 
+def taskin():
+    return dict(kind="human", bigeyes=True, fur=(0.98, 0.84, 0.74), belly=(0.98, 0.84, 0.74), line=(0.28, 0.20, 0.18),
+                ear=(0.95, 0.72, 0.65), cheek=(1, 0.6, 0.6), collar=(0.3, 0.3, 0.3), eye=(0.42, 0.45, 0.30),
+                hair=(0.88, 0.88, 0.90), brow=(0.30, 0.29, 0.30), mustache=(0.66, 0.65, 0.66), stubble=(0.55, 0.55, 0.58),
+                rectglasses=(0.12, 0.12, 0.14), outfit=("tee", (0.33, 0.34, 0.37)), shortsleeve=(0.33, 0.34, 0.37),
+                pants=(0.28, 0.40, 0.62), shoe=(0.22, 0.20, 0.20), strap=(0.12, 0.12, 0.13))
+
+
 def kostumler2():
     W = (0.93, 0.94, 0.97); G = (0.6, 0.62, 0.68); R = (0.90, 0.22, 0.25); B = (0.22, 0.42, 0.90); Y = (1.0, 0.80, 0.25)
     P = (1.0, 0.55, 0.72); V = (0.55, 0.36, 0.85); K = (0.16, 0.15, 0.20); GR = (0.30, 0.72, 0.42); O = (1.0, 0.55, 0.20)
@@ -115,6 +123,14 @@ def limb(c, p, a, b, w):
 
 
 def arm(c, p, a, b, w):
+    if p.get("shortsleeve"):
+        limb(c, p, a, b, w)
+        ellipse(c, b[0], b[1], w * 0.6, w * 0.6); fill_stroke(c, p, p["fur"], 2.0)
+        m = (a[0] + (b[0] - a[0]) * 0.45, a[1] + (b[1] - a[1]) * 0.45)
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.move_to(*a); c.line_to(*m); c.set_source_rgb(*p["line"]); c.set_line_width(w + 7); c.stroke()
+        c.move_to(*a); c.line_to(*m); c.set_source_rgb(*p["shortsleeve"]); c.set_line_width(w + 2.5); c.stroke()
+        return
     sl = p.get("sleeve")
     if not sl:
         limb(c, p, a, b, w); return
@@ -182,12 +198,23 @@ def head(c, p, hx, hy, eyes="open", mouth="smile", tilt=0.0):
         c.set_source_rgb(*p["line"]); c.set_line_width(2.4); c.stroke()
         for sx in (-1, 1):
             ellipse(c, sx * 21, -20, 8, 8); fill_stroke(c, p, p["fur"])
+    elif kind == "human":
+        for sx in (-1, 1):
+            ellipse(c, sx * 28, 4, 5.5, 7.5); shaded(c, p, p["fur"], sx * 28, 4, 7, 2.2)
     elif kind == "rabbit":
         for sx, rot in ((-1, -0.18), (1, 0.12)):
             ellipse(c, sx * 11, -34, 8, 22, rot); fill_stroke(c, p, p["fur"])
             ellipse(c, sx * 11, -32, 3.8, 15, rot); c.set_source_rgb(*p["ear"]); c.fill()
-    ellipse(c, 0, 0, 31, 25)
+    if kind == "human":
+        c.move_to(-28, -6); c.curve_to(-29, -30, 28, -30, 28, -6); c.curve_to(29, 14, 18, 26, 0, 26)
+        c.curve_to(-18, 26, -29, 14, -28, -6); c.close_path()
+    else:
+        ellipse(c, 0, 0, 31, 25)
     shaded(c, p, p["fur"], 0, 0, 31)
+    if kind == "human":
+        human_face(c, p, eyes, mouth)
+        extras(c, p, -13, 9, 1)
+        c.restore(); return
     if kind == "dog":
         ellipse(c, 10, -6, 10, 9); c.set_source_rgb(*p["spot"]); c.fill()
         for sx, rot in ((-1, 0.35), (1, -0.35)):
@@ -280,6 +307,18 @@ def head(c, p, hx, hy, eyes="open", mouth="smile", tilt=0.0):
 
 
 def extras(c, p, ex1, ex2, ey):
+    if p.get("rectglasses"):
+        col = p["rectglasses"]
+        for ex in (ex1, ex2):
+            x, y, w, h = ex - 8.5, ey - 5.5, 17, 11.5
+            c.new_sub_path(); r = 2.5
+            c.arc(x + w - r, y + r, r, -math.pi / 2, 0); c.arc(x + w - r, y + h - r, r, 0, math.pi / 2)
+            c.arc(x + r, y + h - r, r, math.pi / 2, math.pi); c.arc(x + r, y + r, r, math.pi, 1.5 * math.pi); c.close_path()
+            c.set_source_rgba(0.8, 0.9, 1, 0.18); c.fill_preserve()
+            c.set_source_rgb(*col); c.set_line_width(2.6); c.stroke()
+        c.move_to(ex1 + 8.5, ey - 2); c.curve_to(ex1 + 10, ey - 4, ex2 - 10, ey - 4, ex2 - 8.5, ey - 2); c.stroke()
+        c.move_to(ex2 + 8.5, ey - 3); c.line_to(27, ey - 5); c.stroke()
+        c.move_to(ex1 - 8.5, ey - 3); c.line_to(-27, ey - 5); c.stroke()
     if p.get("glasses"):
         c.set_source_rgb(*p["glasses"]); c.set_line_width(2.2)
         for ex in (ex1, ex2):
@@ -385,6 +424,8 @@ def extras(c, p, ex1, ex2, ey):
 
 def tail(c, p, pts):
     kind = p.get("kind", "cat")
+    if kind == "human":
+        return
     if kind == "mouse":
         c.set_line_cap(cairo.LINE_CAP_ROUND)
         c.move_to(*pts[0]); c.curve_to(*pts[1], *pts[2], *pts[3])
@@ -454,14 +495,116 @@ def body(c, p, bx, by, rx=17, ry=16, rot=0.0):
             r = 6 if i % 2 == 0 else 2.6
             c.line_to(-3 + r * math.cos(a), 1 + r * math.sin(a))
         c.close_path(); c.set_source_rgb(1, 0.88, 0.3); c.fill()
+    elif kind == "tee":
+        c.move_to(-7, -ry * 0.92); c.curve_to(-4, -ry * 0.6, 4, -ry * 0.6, 7, -ry * 0.92)
+        c.set_source_rgba(*p["line"], 0.5); c.set_line_width(1.4); c.stroke()
     elif kind == "overall":
         c.rectangle(-rx * 0.55, -ry * 0.2, rx * 1.1, ry * 0.7); c.set_source_rgb(*mix(col, (1, 1, 1), 0.2)); c.fill()
         for x in (-rx * 0.45, rx * 0.45):
             ellipse(c, x, -ry * 0.15, 1.8, 1.8); c.set_source_rgb(1, 0.85, 0.3); c.fill()
     c.restore()
+    strap(c, p, bx, by, rx, ry)
+
+
+def strap(c, p, bx, by, rx, ry):
+    if not p.get("strap"):
+        return
+    c.move_to(bx + rx * 0.55, by - ry * 0.95); c.line_to(bx - rx * 0.75, by + ry * 0.8)
+    c.set_line_cap(cairo.LINE_CAP_BUTT)
+    c.set_source_rgb(*p["line"]); c.set_line_width(5.5); c.stroke()
+    c.move_to(bx + rx * 0.55, by - ry * 0.95); c.line_to(bx - rx * 0.75, by + ry * 0.8)
+    c.set_source_rgb(*p["strap"]); c.set_line_width(3.2); c.stroke()
+
+
+def human_face(c, p, eyes, mouth):
+    hair = p["hair"]; brow = p["brow"]
+    ex1, ex2, ey = -13, 9, 1
+    # gözler
+    if eyes in ("open", "wide"):
+        big = 1.25 if eyes == "wide" else 1.0
+        for ex in (ex1, ex2):
+            ellipse(c, ex, ey, 4.6 * big, 3.6 * big); c.set_source_rgb(1, 1, 1); c.fill_preserve()
+            c.set_source_rgb(*p["line"]); c.set_line_width(1.3); c.stroke()
+            ellipse(c, ex - 0.8, ey + 0.2, 2.7, 3.0); c.set_source_rgb(*p["eye"]); c.fill()
+            ellipse(c, ex - 0.8, ey + 0.2, 1.4, 1.6); c.set_source_rgb(0.08, 0.06, 0.06); c.fill()
+            ellipse(c, ex - 1.8, ey - 0.9, 0.9, 0.9); c.set_source_rgb(1, 1, 1); c.fill()
+            c.move_to(ex - 4.8, ey - 1.6); c.curve_to(ex - 2, ey - 4.4, ex + 2, ey - 4.4, ex + 4.8, ey - 1.6)
+            c.set_source_rgb(*p["line"]); c.set_line_width(1.8); c.stroke()
+    else:
+        c.set_source_rgb(*p["line"]); c.set_line_width(2.2); c.set_line_cap(cairo.LINE_CAP_ROUND)
+        for ex in (ex1, ex2):
+            if eyes == "happy":
+                c.move_to(ex - 4, ey + 1.5); c.curve_to(ex - 2, ey - 2.5, ex + 2, ey - 2.5, ex + 4, ey + 1.5)
+            elif eyes == "x":
+                c.move_to(ex - 3.5, ey - 2); c.line_to(ex + 3, ey + 0.5); c.line_to(ex - 3.5, ey + 3)
+            else:
+                c.move_to(ex - 4, ey); c.curve_to(ex - 2, ey + 3, ex + 2, ey + 3, ex + 4, ey)
+            c.stroke()
+    # kalın kaşlar
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    for ex, d in ((ex1, -1), (ex2, 1)):
+        c.move_to(ex - 6, ey - 8 + (1 if d < 0 else 0)); c.curve_to(ex - 2, ey - 10.5, ex + 3, ey - 10.5, ex + 6.5, ey - 8)
+        c.set_source_rgb(*brow); c.set_line_width(3.6); c.stroke()
+    # burun
+    c.move_to(-3, 2); c.curve_to(-6, 8, -6, 10, -2, 10.5)
+    c.set_source_rgba(*p["line"], 0.7); c.set_line_width(1.6); c.stroke()
+    # hafif sakal gölgesi
+    c.save()
+    c.move_to(-17, 17); c.curve_to(-14, 26, 10, 26, 14, 17); c.curve_to(8, 22, -10, 22, -17, 17); c.close_path()
+    c.set_source_rgba(*p.get("stubble", (0.6, 0.6, 0.6)), 0.14); c.fill()
+    c.restore()
+    # ağız
+    my = 18
+    c.set_source_rgb(*p["line"]); c.set_line_width(1.6)
+    if mouth == "o":
+        ellipse(c, -3, my + 1, 2.2, 2.6); c.set_source_rgb(0.45, 0.15, 0.15); c.fill()
+    elif mouth == "open":
+        c.move_to(-7, my - 1); c.curve_to(-6, my + 5, 1, my + 5, 2, my - 1); c.close_path()
+        c.set_source_rgb(0.65, 0.25, 0.28); c.fill_preserve(); c.set_source_rgb(*p["line"]); c.stroke()
+    elif mouth == "smile":
+        c.move_to(-7, my - 0.5); c.curve_to(-4, my + 2.5, 0, my + 2.5, 2, my - 0.5); c.stroke()
+    else:
+        c.move_to(-6, my); c.line_to(1, my); c.stroke()
+    # bıyık
+    mc = p["mustache"]
+    c.move_to(-3, 11)
+    c.curve_to(-8, 10, -14, 11, -15, 15); c.curve_to(-16, 18, -15, 21, -13.5, 22)
+    c.curve_to(-12, 18, -9, 15.5, -3, 15.5); c.curve_to(2, 15.5, 6, 17, 8, 21)
+    c.curve_to(9.5, 18, 9, 13, 6, 11.5); c.curve_to(3, 10.5, 0, 10.5, -3, 11); c.close_path()
+    shaded(c, p, mc, -3, 14, 12, 1.6)
+    c.set_source_rgba(*mix(mc, (0, 0, 0), 0.25), 0.7); c.set_line_width(0.8)
+    for x in (-10, -6, -2, 2, 5):
+        c.move_to(x, 12.5); c.line_to(x + (0.6 if x > -3 else -0.6), 15.5); c.stroke()
+    # saç: alnı açık, kabarık, yukarı taranmış beyaz-gri
+    pts = [(-29, 6), (-31, -9), (-28, -21), (-19, -30), (-8, -35), (3, -37), (13, -34), (22, -28), (28, -17), (30, -4), (29, 6)]
+    c.move_to(*pts[0])
+    for i in range(len(pts) - 1):
+        p0 = pts[max(i - 1, 0)]; p1 = pts[i]; p2 = pts[i + 1]; p3 = pts[min(i + 2, len(pts) - 1)]
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+        # hafif dalga: ara noktaları dışarı it
+        c.curve_to(c1[0] * 1.04, c1[1] * 1.04 - 1, c2[0] * 1.04, c2[1] * 1.04 - 1, *p2)
+    c.curve_to(27, -2, 25, -10, 20, -16)
+    c.curve_to(13, -21, 4, -22, -5, -21); c.curve_to(-15, -20, -22, -15, -25, -8)
+    c.curve_to(-26, -3, -27, 2, -29, 6); c.close_path()
+    g = cairo.LinearGradient(-20, -38, 15, -5)
+    g.add_color_stop_rgb(0, 1, 1, 1); g.add_color_stop_rgb(0.5, *hair); g.add_color_stop_rgb(1, *mix(hair, (0.35, 0.35, 0.4), 0.4))
+    c.set_source(g); c.fill_preserve(); c.set_source_rgb(*p["line"]); c.set_line_width(2.4); c.stroke()
+    c.set_source_rgba(*mix(hair, (0.25, 0.25, 0.3), 0.5), 0.75); c.set_line_width(1.1)
+    for x0 in (-20, -11, -2, 7, 16):
+        c.move_to(x0, -19); c.curve_to(x0 - 1, -26, x0 + 2, -32, x0 + 6, -35); c.stroke()
+    # kabarık uç tutamları
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    for (x, y, dx, dy) in ((-4, -36, -3, -5), (5, -37, 3, -5)):
+        c.move_to(x, y); c.curve_to(x + dx * 0.3, y + dy * 0.6, x + dx, y + dy * 0.8, x + dx * 1.2, y + dy)
+        c.set_source_rgb(*p["line"]); c.set_line_width(3.2); c.stroke_preserve() if False else c.stroke()
+        c.move_to(x, y); c.curve_to(x + dx * 0.3, y + dy * 0.6, x + dx, y + dy * 0.8, x + dx * 1.2, y + dy)
+        c.set_source_rgb(0.97, 0.97, 0.98); c.set_line_width(1.6); c.stroke()
 
 
 def collar(c, p, hx, hy, tilt=0.0):
+    if p.get("kind") == "human" and not p.get("scarf"):
+        return
     if p.get("scarf"):
         c.save(); c.translate(hx, hy); c.rotate(tilt)
         c.move_to(-19, 19); c.curve_to(-8, 29, 8, 29, 19, 19); c.line_to(19, 25); c.curve_to(8, 34, -8, 34, -19, 25); c.close_path()
@@ -607,6 +750,8 @@ if __name__ == "__main__":
             del PALETS[n]
         PALETS.update(k)
         PALETS.update(k2)
+    elif len(sys.argv) > 2 and sys.argv[2] == "taskin":
+        PALETS.clear(); PALETS["taskin"] = taskin()
     elif len(sys.argv) > 2 and sys.argv[2] == "kostum":
         PALETS.update(kostumler())
         for k in [k for k in list(PALETS) if k not in kostumler()]:

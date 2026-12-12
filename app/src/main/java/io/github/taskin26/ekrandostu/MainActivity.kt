@@ -18,6 +18,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -34,6 +35,7 @@ class MainActivity : Activity() {
     private val main = Handler(Looper.getMainLooper())
     private lateinit var content: LinearLayout
     private val reqImport = 7
+    private val reqPhoto = 8
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,6 +52,7 @@ class MainActivity : Activity() {
             ins
         }
         setContentView(scroll)
+        ImageCharacter.prepare(this)
     }
 
     override fun onResume() {
@@ -103,6 +106,12 @@ class MainActivity : Activity() {
             content.addView(card)
             content.gap(16)
         }
+
+        content.addView(button("Resimden karakter yap") { pickPhoto() })
+        content.addView(text("Galeriden bir resim ya da fotoğraf seç. Arka planı silinir ve ekranda gezen bir karaktere dönüşür.", 13f, soft).apply {
+            setPadding(dp(4), dp(6), dp(4), 0)
+        })
+        content.gap(16)
 
         // karakterler: 3 sütunlu ızgara
         val chars = Characters.list(this)
@@ -248,10 +257,77 @@ class MainActivity : Activity() {
         startActivityForResult(i, reqImport)
     }
 
+    private fun pickPhoto() {
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "image/*"
+        }
+        @Suppress("DEPRECATION")
+        startActivityForResult(i, reqPhoto)
+    }
+
+    private fun fromPhoto(uri: Uri) {
+        Toast.makeText(this, "Resim hazırlanıyor…", Toast.LENGTH_SHORT).show()
+        Thread {
+            val bmp = ImageCharacter.load(this, uri)
+            main.post {
+                if (bmp == null) {
+                    Toast.makeText(this, "Resim açılamadı", Toast.LENGTH_LONG).show()
+                    return@post
+                }
+                ImageCharacter.cutOut(this, bmp) { cut, fallback ->
+                    if (cut == null) {
+                        Toast.makeText(this, "Resimde karakter bulunamadı", Toast.LENGTH_LONG).show()
+                        return@cutOut
+                    }
+                    if (fallback) {
+                        Toast.makeText(this, "Akıllı arka plan silici henüz inmemiş; basit yöntem kullanıldı. Birkaç dakika sonra tekrar denersen daha temiz keser.", Toast.LENGTH_LONG).show()
+                    }
+                    askName(cut)
+                }
+            }
+        }.start()
+    }
+
+    private fun askName(cut: android.graphics.Bitmap) {
+        val input = EditText(this).apply {
+            setText("Karakterim")
+            setSelectAllOnFocus(true)
+        }
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), 0)
+            addView(ImageView(this@MainActivity).apply {
+                setImageBitmap(cut)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(180)))
+            addView(input)
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Karakterin adı ne olsun?")
+            .setView(box)
+            .setPositiveButton("Kaydet") { _, _ ->
+                val name = input.text.toString().trim()
+                Thread {
+                    val ok = ImageCharacter.save(this, cut, name)
+                    main.post {
+                        Toast.makeText(this, if (ok) "$name hazır! Listeden dokunup ekrana çıkarabilirsin." else "Kaydedilemedi", Toast.LENGTH_LONG).show()
+                        build()
+                    }
+                }.start()
+            }
+            .setNegativeButton("Vazgeç", null)
+            .show()
+    }
+
     @Deprecated("Activity sonucu")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == reqPhoto && resultCode == RESULT_OK) {
+            data?.data?.let { fromPhoto(it) }
+            return
+        }
         if (requestCode != reqImport || resultCode != RESULT_OK || data == null) return
         val uris = mutableListOf<Uri>()
         data.clipData?.let { cd -> for (k in 0 until cd.itemCount) uris += cd.getItemAt(k).uri }
